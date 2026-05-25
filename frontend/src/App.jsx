@@ -1,8 +1,18 @@
 import React from 'react'
+import Theme from './config/Theme'
+import Header from './components/Header'
 
 const App = () => {
   return (
-    <div>App</div>
+
+    <>
+
+      <Theme />
+
+      <Header />
+
+    </>
+
   )
 }
 
