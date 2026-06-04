@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Menu, XIcon } from 'lucide-react';
+import { motion } from 'framer-motion'
 
 const Header = () => {
     const [menuBar, setMenuBar] = useState(false);
@@ -8,20 +9,38 @@ const Header = () => {
     return (
         <header className='flex justify-between items-center py-4 px-4 lg:px-20'>
 
-            <h1 className='text-3xl md:text-4xl lg:text-5xl font-light m-0 z-50'>
+            <motion.h1
+                initial={{ opacity: 0, x: -100 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                    type: "spring",
+                    stiffness: 100,
+                    damping: 25,
+                    delay: 0.3,
+                    duration: 1.2
+                }}
+                className='text-3xl md:text-4xl lg:text-5xl font-light m-0 z-50'>
                 <a href="#">Portfolio</a>
-            </h1>
+            </motion.h1>
 
             {/* Desktop navigation */}
             <nav className='hidden md:flex items-center gap-12'>
                 {menuItems.map((item, index) => (
-                    <a
+                    <motion.a
+                        initial={{ opacity: 0, y: -20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 100,
+                            damping: 20,
+                            delay: 0.7 + index * 0.2
+                        }}
                         key={index}
                         className='text-base tracking-wider transition-colors hover:text-gray-300 z-50'
                         href={`#${item.toLowerCase()}`}
                     >
                         {item}
-                    </a>
+                    </motion.a>
                 ))}
             </nav>
 
