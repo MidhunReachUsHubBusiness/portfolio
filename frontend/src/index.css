@@ -23,5 +23,6 @@
 }
 
 button {
-   cursor: pointer;
+@apply cursor-pointer;
+@apply active:scale-95;
 }
