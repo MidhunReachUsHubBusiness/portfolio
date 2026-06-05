@@ -7,14 +7,14 @@ const Header = () => {
     const menuItems = ["Company", "Features", "Resources", "Docs"];
 
     return (
-        <header className='flex justify-between items-center py-4 px-4 lg:px-20'>
+        <header className='fixed left-0 right-0 z-50 flex justify-between items-center py-4 px-4 lg:px-20'>
 
             <motion.h1
                 initial={{ opacity: 0, x: -100 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{
                     type: "spring",
-                    stiffness: 100,
+                    stiffness: 40,
                     damping: 25,
                     delay: 0.3,
                     duration: 1.2
