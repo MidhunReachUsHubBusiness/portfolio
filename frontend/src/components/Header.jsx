@@ -145,19 +145,20 @@ const Header = () => {
 
             {/* contact form */}
             {formOpen &&
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.8, y: 30 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, y: 30 }}
-                    transition={{
-                        type: "spring",
-                        stiffness: 200,
-                        damping: 30,
-                        duration: 0.8
-                    }}
-                    className='fixed flex justify-center items-center inset-0 bg-black/50 backdrop-blur-md z-50'>
+                <div className='fixed flex justify-center items-center inset-0 bg-black/50 backdrop-blur-md z-50'>
 
-                    <div className='lg:w-xl w-sm bg-white dark:bg-gray-800 md:w-lg h-fit rounded-2xl p-6
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.8, y: 30 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.8, y: 30 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 200,
+                            damping: 30,
+                            duration: 0.8
+                        }}
+                        
+                        className='lg:w-xl w-sm bg-white dark:bg-gray-800 md:w-lg h-fit rounded-2xl p-6
                          shadow-2xl'>
 
                         <div className='flex justify-between items-center mb-4'>
@@ -189,8 +190,8 @@ const Header = () => {
 
                             <MainBtn type="submit" text="Send Message" className="w-full" />
                         </form>
-                    </div>
-                </motion.div>
+                    </motion.div>
+                </div>
             }
 
         </header>
