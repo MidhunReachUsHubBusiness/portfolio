@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, XIcon } from 'lucide-react';
+import { IoMenu, IoCloseSharp } from "react-icons/io5";
 import { motion } from 'framer-motion'
 
 const Header = () => {
@@ -44,12 +44,17 @@ const Header = () => {
                 ))}
             </nav>
 
+            {/* social icons */}
+            <div className='md:flex hidden items-center space-x-4'>
+                <a href=""></a>
+            </div>
+
             {/* Mobile menu Btn */}
             <button
                 className='md:hidden z-50 p-2'
                 onClick={() => setMenuBar(!menuBar)}
             >
-                {menuBar ? <XIcon size={35} /> : <Menu size={35} />}
+                {menuBar ? <IoCloseSharp size={35} /> : <IoMenu size={35} />}
             </button>
 
             {/* Mobile menu sideBar (Animated) */}
