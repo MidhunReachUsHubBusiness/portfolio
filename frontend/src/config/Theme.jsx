@@ -22,7 +22,20 @@ const Theme = () => {
 
         requestAnimationFrame(raf)
 
+        // Scroll to Top" clicks
+        const handleScrollToTop = (e) => {
+            const target = e.target.closest("a")
+
+            if (target && target.getAttribute("href") === "#") {
+                e.preventDefault()
+                lenis.scrollTo(0)
+            }
+        }
+
+        document.addEventListener("click", handleScrollToTop)
+
         return () => {
+            document.removeEventListener("click", handleScrollToTop)
             lenis.destroy()
         }
     }, [])

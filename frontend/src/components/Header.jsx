@@ -24,7 +24,7 @@ const Header = () => {
     }
 
     const formSubmitHandler = (e) => {
-        e.prevantDefault()
+        e.preventDefault()
     }
 
     return (
@@ -157,7 +157,7 @@ const Header = () => {
                             damping: 30,
                             duration: 0.8
                         }}
-                        
+
                         className='lg:w-xl w-sm bg-white dark:bg-gray-800 md:w-lg h-fit rounded-2xl p-6
                          shadow-2xl'>
 
