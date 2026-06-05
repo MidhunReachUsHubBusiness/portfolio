@@ -1,6 +1,31 @@
-import React from 'react'
+import React from "react";
+import Lenis from "lenis";
+import { useEffect } from "react";
 
 const Theme = () => {
+
+    useEffect(() => {
+
+        const lenis = new Lenis({
+            duration: 1.2,
+            smoothWheel: true,
+            anchors: {
+                offset: -100
+            }
+        })
+
+        const raf = (time) => {
+            lenis.raf(time)
+            requestAnimationFrame(raf)
+        }
+
+        requestAnimationFrame(raf)
+
+        return () => {
+            lenis.destroy()
+        }
+    }, [])
+
     return (
         <div>
             <img src="/gradient.png" alt="gradient img"
@@ -13,4 +38,4 @@ const Theme = () => {
     )
 }
 
-export default Theme
+export default React.memo(Theme)
