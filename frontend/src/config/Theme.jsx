@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 const Theme = () => {
 
+    // smooth scroll
     useEffect(() => {
 
         const lenis = new Lenis({

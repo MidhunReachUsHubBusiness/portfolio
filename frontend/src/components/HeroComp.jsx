@@ -2,13 +2,11 @@ import { motion } from 'framer-motion'
 
 const HeroComp = () => {
     return (
-
         <>
-            {/* This sits fixed at the top of the screen. Adjust the 'h-40' (height) to make the fade taller or shorter. */}
+            <div className='fixed top-0 left-0 w-4xl h-20 bg-black/50 backdrop-blur-sm z-40' />
 
-
-            <div className='relative min-h-screen h-fit bg-linear-to-b from-violet-900 to-black flex xl:flex-row flex-col-reverse
-              items-center justify-between lg:px-24 px-10 overflow-hidden'>
+            <div className='relative min-h-screen h-fit  flex xl:flex-row 
+                 flex-col-reverse items-center justify-between lg:px-24 px-10 overflow-hidden'>
 
                 {/* left side */}
                 <div className='z-30 mt-40'>
@@ -36,7 +34,7 @@ const HeroComp = () => {
                             delay: 1.7,
                             duration: 1.5
                         }}
-                        className='text-sm w-[45vw] md:text-xl md:w-[50vw] lg:text-2xl lg:w-2xl text-purple-200 max-w-2xl 
+                        className='text-sm w-[45vw] md:text-xl md:w-[50vw] lg:text-2xl lg:w-2xl text-slate-300 max-w-2xl 
                     text-justify cursor-default'>
 
                         I am a versatile Full-Stack Developer specializing in building robust, scalable web applications using
@@ -52,9 +50,7 @@ const HeroComp = () => {
                     </motion.p>
                 </div>
             </div>
-
         </>
-
     )
 }
 
