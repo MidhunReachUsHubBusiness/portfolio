@@ -8,6 +8,20 @@
 
 }
 
+@layer base {
+   * {
+      /* IE and Edge */
+      -ms-overflow-style: none;
+      /* Firefox */
+      scrollbar-width: none;
+   }
+
+   /* Target all webkit scrollbars (Chrome, Safari, Edge, Opera) */
+   *::-webkit-scrollbar {
+      display: none;
+   }
+}
+
 button {
    cursor: pointer;
 }
