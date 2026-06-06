@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Theme from './config/Theme'
 import Header from './components/Header'
 import HeroComp from './components/HeroComp'
+import { Toaster } from 'react-hot-toast'
 
 const App = () => {
 
@@ -19,6 +20,8 @@ const App = () => {
     <>
 
       <Theme />
+
+      <Toaster />
 
       <Header />
 
