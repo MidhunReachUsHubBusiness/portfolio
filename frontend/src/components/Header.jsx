@@ -45,6 +45,16 @@ const Header = () => {
         e.preventDefault()
     }
 
+    useEffect(() => {
+
+        const exit = (e) => e.key === "Escape" && setFormOpen(false)
+
+        window.addEventListener("keydown", exit)
+
+        return () => window.removeEventListener("keydown", exit)
+
+    }, [])
+
     return (
         <header className='fixed left-0 right-0 z-50 flex justify-between items-center py-4 px-4 lg:px-20'>
 
@@ -94,8 +104,8 @@ const Header = () => {
                     initial={{ opacity: 0, scale: 0.5 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{
-                        delay: 2,
-                        duration: 1,
+                        delay: 1.8,
+                        duration: 0.7,
                         type: "spring",
                         stiffness: 40,
                         damping: 15
