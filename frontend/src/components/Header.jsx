@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { IoMenu, IoCloseSharp } from "react-icons/io5";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { motion } from 'framer-motion'
 import { MainBtn } from '../config/Button';
+import { toast } from "react-hot-toast"
 
 const Header = () => {
     const [menuBar, setMenuBar] = useState(false);
@@ -22,6 +23,23 @@ const Header = () => {
             [name]: value
         }))
     }
+
+    const nameRef = useRef(null)
+    const emailRef = useRef(null)
+    const messageRef = useRef(null)
+
+    useEffect(() => {
+
+        if (formOpen && nameRef.current) {
+
+            const timer = setTimeout(() => {
+                nameRef.current.focus()
+            }, 100)
+
+            return () => clearTimeout(timer)
+        }
+
+    }, [formOpen])
 
     const formSubmitHandler = (e) => {
         e.preventDefault()
@@ -179,12 +197,52 @@ const Header = () => {
                             className='space-y-4'>
                             <div className='flex-col justify-center items-center'>
 
-                                <InputField onChange={handleChange} value={formData.name} name="name" id="name" type="text"
-                                    label="Name" placeholder="your Name" />
-                                <InputField onChange={handleChange} value={formData.email} name="email" id="email" type="email"
-                                    label="Email" placeholder="your Email" />
-                                <InputField onChange={handleChange} value={formData.message} name="message" id="Message"
-                                    text="textarea" label="Message" placeholder='How can i help you?' />
+                                <InputField
+                                    ref={nameRef}
+                                    onKeyDown={e => {
+                                        if (e.key === "Enter") {
+                                            emailRef.current.focus()
+                                        }
+                                    }}
+                                    onChange={handleChange}
+                                    value={formData.name}
+                                    name="name"
+                                    id="name"
+                                    type="text"
+                                    label="Name"
+                                    placeholder="your Name" />
+
+                                <InputField
+                                    ref={emailRef}
+                                    onKeyDown={e => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault()
+                                            if (formData.email.length > 5) {
+                                                messageRef.current.focus()
+                                            } else {
+                                                toast.error("You must enter your email", {
+                                                    position: 'top-right'
+                                                })
+                                            }
+                                        }
+                                    }}
+                                    onChange={handleChange}
+                                    value={formData.email}
+                                    name="email"
+                                    id="email"
+                                    type="email"
+                                    label="Email"
+                                    placeholder="your Email" />
+
+                                <InputField
+                                    ref={messageRef}
+                                    onChange={handleChange}
+                                    value={formData.message}
+                                    name="message"
+                                    id="Message"
+                                    text="textarea"
+                                    label="Message"
+                                    placeholder='How can i help you?' />
 
                             </div>
 
@@ -211,7 +269,7 @@ function SocialIcons({ icon, href, delay }) {
     )
 }
 
-function InputField({ label, type, placeholder, id, text, ...prop }) {
+const InputField = React.forwardRef(({ label, type, placeholder, id, text, ...prop }, ref) => {
     return (
         <div className='mt-4'>
             <label htmlFor="name" className='block text-sm font-medium text-gray-300 mb-1'>
@@ -220,6 +278,7 @@ function InputField({ label, type, placeholder, id, text, ...prop }) {
             {!text &&
                 <input
                     {...prop}
+                    ref={ref}
                     type={type}
                     id={id}
                     placeholder={placeholder}
@@ -230,6 +289,7 @@ function InputField({ label, type, placeholder, id, text, ...prop }) {
             {text === "textarea" &&
                 <textarea
                     {...prop}
+                    ref={ref}
                     rows="4"
                     id={id}
                     placeholder={placeholder}
@@ -239,6 +299,6 @@ function InputField({ label, type, placeholder, id, text, ...prop }) {
             }
         </div>
     )
-}
+})
 
 export default Header;
