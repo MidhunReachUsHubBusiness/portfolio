@@ -3,6 +3,7 @@ import Theme from './config/Theme'
 import Header from './components/Header'
 import HeroComp from './components/HeroComp'
 import { Toaster } from 'react-hot-toast'
+import CustomCursor from './config/CustomCursor'
 
 const App = () => {
 
@@ -22,6 +23,8 @@ const App = () => {
       <Theme />
 
       <Toaster />
+
+      <CustomCursor/>
 
       <Header />
 
