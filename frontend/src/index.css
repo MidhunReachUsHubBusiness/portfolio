@@ -6,9 +6,6 @@
     @apply bg-black text-white font-serif overflow-x-hidden
    }
 
-}
-
-@layer base {
    * {
       /* IE and Edge */
       -ms-overflow-style: none;
@@ -22,7 +19,14 @@
    }
 }
 
-button {
-@apply cursor-pointer;
-@apply active:scale-95;
+a{
+   cursor: none;
+}
+
+button{
+   cursor: none;
+}
+
+body{
+   cursor: none;
 }

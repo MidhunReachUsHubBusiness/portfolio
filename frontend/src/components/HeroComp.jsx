@@ -20,7 +20,7 @@ const HeroComp = () => {
                             delay: 1.5,
                             duration: 1.5
                         }}
-                        className='text-5xl md:text-7xl lg:text-8xl font-bold z-60 mb-6 cursor-default'>
+                        className='text-5xl md:text-7xl lg:text-8xl font-bold z-60 mb-6'>
 
                         Building Fast <br /> Reliable result
                     </motion.h1>
@@ -35,7 +35,7 @@ const HeroComp = () => {
                             duration: 1.5
                         }}
                         className='text-sm w-[45vw] md:text-xl md:w-[50vw] lg:text-2xl lg:w-2xl text-slate-300 max-w-2xl 
-                    text-justify cursor-default'>
+                             text-justify'>
 
                         I am a versatile Full-Stack Developer specializing in building robust, scalable web applications using
                         React.js and Python (Django). With a strong eye for responsive, modern design utilizing Tailwind CSS and
