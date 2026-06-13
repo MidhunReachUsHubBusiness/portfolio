@@ -40,13 +40,6 @@ const HeroComp = () => {
                         I am a versatile Full-Stack Developer specializing in building robust, scalable web applications using
                         React.js and Python (Django). With a strong eye for responsive, modern design utilizing Tailwind CSS and
                         deep expertise in architecting and consuming REST APIs, I create seamless end-to-end user experiences.
-                        <br /> <br />
-                        Complementing my full-stack engineering skills is a rigorous academic foundation from Kerala University, with
-                        a focused interest in Machine Learning and clustering algorithms. This unique blend of web development and
-                        data science concepts allows me to bring a highly analytical, data-driven perspective to software engineering.
-                        Whether designing intuitive front-end interfaces or structuring complex back-end logic, I am passionate about
-                        writing clean, efficient code and bridging the gap between modern web technologies and intelligent data
-                        solutions.
                     </motion.p>
                 </div>
             </div>

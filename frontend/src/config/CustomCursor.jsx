@@ -90,12 +90,12 @@ const CustomCursor = () => {
             {/* Main Cursor dot */}
             <div
                 ref={cursorRef}
-                className="fixed top-0 left-0 w-[20px] h-[20px] bg-white rounded-full pointer-events-none z-[999] mix-blend-difference"
+                className="fixed top-0 left-0 w-[20px] h-[20px] bg-yellow-300 rounded-full pointer-events-none z-[999] mix-blend-difference"
             />
 
             <div
                 ref={cursorBorderRef}
-                className="fixed top-0 left-0 w-[40px] h-[40px] border border-white rounded-full z-[999] pointer-events-none mix-blend-difference opacity-50"
+                className="fixed top-0 left-0 w-[40px] h-[40px] border border-yellow-300 rounded-full z-[999] pointer-events-none mix-blend-difference opacity-50"
             />
         </>
     )

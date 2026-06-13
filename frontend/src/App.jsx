@@ -4,6 +4,7 @@ import Header from './components/Header'
 import HeroComp from './components/HeroComp'
 import { Toaster } from 'react-hot-toast'
 import CustomCursor from './config/CustomCursor'
+import About from './pages/About'
 
 const App = () => {
 
@@ -24,11 +25,13 @@ const App = () => {
 
       <Toaster />
 
-      <CustomCursor/>
+      <CustomCursor />
 
       <Header />
 
       <HeroComp />
+
+      <About />
 
     </>
 
