@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react"
+import { useRef } from "react"
 import gsap from "gsap"
+import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 const About = () => {
@@ -7,13 +8,12 @@ const About = () => {
     const sectionRef = useRef(null)
     const titleRef = useRef(null)
 
-    useEffect(() => {
-
+    useGSAP(() => {
         gsap.registerPlugin(ScrollTrigger)
 
         // title animate
         gsap.fromTo(titleRef.current, {
-            y: 100, opacity: 0
+            y: 200, opacity: 0
         },
             {
                 y: -200, opacity: 1, duration: 0.8, scrollTrigger: {

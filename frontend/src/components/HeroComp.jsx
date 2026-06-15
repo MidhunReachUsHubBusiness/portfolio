@@ -9,7 +9,7 @@ const HeroComp = () => {
                  flex-col-reverse items-center justify-between lg:px-24 px-10 overflow-hidden'>
 
                 {/* left side */}
-                <div className='z-30 mt-40'>
+                <div className='z-30'>
                     <motion.h1
                         initial={{ opacity: 0, y: 80 }}
                         animate={{ opacity: 1, y: 0 }}
