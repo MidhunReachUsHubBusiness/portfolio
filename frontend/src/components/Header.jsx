@@ -112,7 +112,7 @@ const Header = () => {
                     }}
                     onClick={() => setFormOpen(true)}
                     className='ml-4 px-4 py-2 rounded-xl bg-linear-to-r from-gray-400 to-gray-100 text-violet-700
-                    font-bold hover:scale-105 hover:duration-300'>
+                    font-bold hover:scale-105 duration-300 active:scale-95'>
                     Contact Me
                 </motion.button>
             </div>
