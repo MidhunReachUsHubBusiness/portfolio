@@ -8,8 +8,6 @@ const Projects = () => {
     const sectionRef = useRef(null)
     const headingLineRef = useRef(null)
 
-    gsap.registerPlugin(ScrollTrigger)
-
     useGSAP(() => {
 
         gsap.from("#heading", {

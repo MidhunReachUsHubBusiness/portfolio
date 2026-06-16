@@ -6,6 +6,8 @@ import { Toaster } from 'react-hot-toast'
 import CustomCursor from './config/CustomCursor'
 import About from './pages/About'
 import Projects from './pages/Projects'
+import gsap from 'gsap'
+import ScrollTrigger from 'gsap/ScrollTrigger'
 
 const App = () => {
 
@@ -17,6 +19,8 @@ const App = () => {
     })
 
   }, [])
+
+  gsap.registerPlugin(ScrollTrigger)
 
   return (
 
