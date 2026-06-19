@@ -89,12 +89,12 @@ const Projects = () => {
                     {
                         y: 150,
                         opacity: 1,
-                        stagger: 0.05, // Lowered for a cleaner scroll experience
+                        stagger: 0.05,
                         ease: "power1.inOut",
                         scrollTrigger: {
                             trigger: box,
-                            containerAnimation: mainTrack, // Crucial for horizontal sub-animations
-                            start: "left 85%",
+                            containerAnimation: mainTrack,
+                            start: "left 60%",
                             end: "left 45%",
                             scrub: 1
                         }
@@ -127,7 +127,7 @@ const Projects = () => {
             <div ref={projectRef} className="mt-8 lg:mt-18 sm:mr-10 max-w-dvh min-h-[70vh]">
                 <div
                     ref={scrollRef}
-                    className="slider flex flex-col lg:flex-row gap-5">
+                    className="slider flex flex-col lg:flex-row gap-5 pl-[60vw]">
                     {projects.map((item) => (
                         <div
                             key={item.name}
