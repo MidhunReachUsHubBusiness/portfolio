@@ -2,6 +2,7 @@ import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 import ScrollTrigger from "gsap/ScrollTrigger"
 import { useRef } from "react"
+import projects from "../config/Projects"
 
 const Projects = () => {
 
@@ -10,31 +11,28 @@ const Projects = () => {
 
     useGSAP(() => {
 
-        gsap.from("#heading", {
-            y: "200",
-            opacity: 0,
-            ease: "power3.Out",
+        const timeLine = gsap.timeline({
             scrollTrigger: {
                 trigger: sectionRef.current,
-                start: "top 80%",
+                start: "top 70%",
                 toggleActions: "play none none reverse",
             }
         })
 
-        gsap.to(headingLineRef.current, {
-            width: "100%",
-            duration: 1,
-            opacity: 1,
-            delay: 0.3,
-            ease: "power3.out",
-            scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top 80%",
-                toggleActions: "play none none reverse"
-            }
+        timeLine.from("#heading", {
+            y: 200,
+            opacity: 0,
+            duration: 0.5,
         })
 
-    }, [])
+            .to(headingLineRef.current, {
+                width: "100%",
+                duration: 1,
+                opacity: 1,
+                ease: "power3.out",
+            })
+
+    })
 
     return (
         <section
