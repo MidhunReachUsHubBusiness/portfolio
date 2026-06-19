@@ -35,73 +35,83 @@ const Projects = () => {
                 ease: "power3.out",
             })
 
-        const mainTrack = gsap.to(scrollRef.current, {
-            x: () => -(scrollRef.current.scrollWidth - window.innerWidth),
-            ease: "none",
-            scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top top",
-                end: () => `+=${scrollRef.current.scrollWidth}`,
-                pin: true,
-                anticipatePin: 1,
-                scrub: 1,
-                invalidateOnRefresh: true
-            }
-        })
+        // Responsive GSAP MatchMedia
+        const mm = gsap.matchMedia()
 
-        const boxes = gsap.utils.toArray(".project-slide")
+        mm.add("(min-width: 1024px)", () => {
 
-        boxes.forEach((box) => {
-            const randomRotation = gsap.utils.random(-20, 30)
-            const randomY = gsap.utils.random(-100, 50)
-            const randomXoffSet = gsap.utils.random(-50, 50)
+            const mainTrack = gsap.to(scrollRef.current, {
+                x: () => -(scrollRef.current.scrollWidth - window.innerWidth),
+                ease: "none",
+                scrollTrigger: {
+                    trigger: sectionRef.current,
+                    start: "top top",
+                    end: () => `+=${scrollRef.current.scrollWidth}`,
+                    pin: true,
+                    anticipatePin: 1,
+                    scrub: 1,
+                    invalidateOnRefresh: true
+                }
+            })
 
-            // Animate Slide Image
-            const img = box.querySelector("img")
-            if (img) {
-                gsap.to(img, {
-                    rotation: randomRotation,
-                    y: randomY,
-                    x: randomXoffSet,
-                    ease: "power1.inOut",
-                    scrollTrigger: {
-                        trigger: box,
-                        containerAnimation: mainTrack,
-                        start: "left right",
-                        end: "right left",
-                        scrub: 1
-                    }
-                })
-            }
+            const boxes = gsap.utils.toArray(".project-slide")
 
-            // Animate Slide Text (Fixed Scoping & Added containerAnimation)
-            const heading = box.querySelector(".splitText h1")
-            if (heading) {
-                const splitText = new SplitText(heading, {
-                    type: "chars"
-                })
+            boxes.forEach((box) => {
+                const randomRotation = gsap.utils.random(-20, 30)
+                const randomY = gsap.utils.random(-100, 50)
+                const randomXoffSet = gsap.utils.random(-50, 50)
 
-                gsap.fromTo(splitText.chars,
-                    {
-                        y: -100,
-                        opacity: 0
-                    },
-                    {
-                        y: 150,
-                        opacity: 1,
-                        stagger: 0.05,
+                // Animate Slide Image
+                const img = box.querySelector("img")
+                if (img) {
+                    gsap.to(img, {
+                        rotation: randomRotation,
+                        y: randomY,
+                        x: randomXoffSet,
                         ease: "power1.inOut",
                         scrollTrigger: {
                             trigger: box,
                             containerAnimation: mainTrack,
-                            start: "left 60%",
-                            end: "left 45%",
+                            start: "left right",
+                            end: "right left",
                             scrub: 1
                         }
-                    }
-                )
-            }
+                    })
+                }
+
+                // Animate Slide Text (Fixed Scoping & Added containerAnimation)
+                const heading = box.querySelector(".splitText h1")
+                if (heading) {
+                    const splitText = new SplitText(heading, {
+                        type: "chars"
+                    })
+
+                    gsap.fromTo(splitText.chars,
+                        {
+                            y: -100,
+                            opacity: 0
+                        },
+                        {
+                            y: 150,
+                            opacity: 1,
+                            stagger: 0.05,
+                            ease: "power1.inOut",
+                            scrollTrigger: {
+                                trigger: box,
+                                containerAnimation: mainTrack,
+                                start: "left 60%",
+                                end: "left 45%",
+                                scrub: 1
+                            }
+                        }
+                    )
+                }
+            })
+
         })
+
+        // Cleanup media queries on unmount automatically
+        return () => mm.revert();
 
     }, { scope: sectionRef })
 
@@ -127,7 +137,7 @@ const Projects = () => {
             <div ref={projectRef} className="mt-8 lg:mt-18 sm:mr-10 max-w-dvh min-h-[70vh]">
                 <div
                     ref={scrollRef}
-                    className="slider flex flex-col lg:flex-row gap-5 pl-[60vw]">
+                    className="slider flex flex-col lg:flex-row gap-5 lg:pl-[60vw]">
                     {projects.map((item) => (
                         <div
                             key={item.name}
