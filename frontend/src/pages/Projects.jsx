@@ -38,7 +38,7 @@ const Projects = () => {
         <section
             id="projects"
             ref={sectionRef}
-            className="h-screen p-5 py-10">
+            className="min-h-screen min-w-screen p-5 py-10">
 
             <div className="text-center">
                 <h1
@@ -50,6 +50,26 @@ const Projects = () => {
                     ref={headingLineRef}
                     id="headingLine"
                     className="w-0 h-1 bg-amber-50 mt-3 opacity-0 mx-auto" />
+            </div>
+
+            {/* Prject slider */}
+            <div className="mt-8 lg:mt-18 sm:mr-10 max-w-dvh min-h-[70vh]">
+                <div className="slider flex flex-col lg:flex-row gap-5">
+                    {projects.map((item) => (
+                        <div key={item.name}
+                            className="w-dvw shrink-0 flex justify-center"
+                        >
+                            <div className="flex justify-between w-2xl md:w-4xl lg:w-7xl border-2">
+                                <div className="w-full h-fit text-center overflow-hidden z-2">
+                                    <h1 className="font-bold text-2xl md:text-5xl lg:text-7xl">
+                                        {item.name}
+                                    </h1>
+                                </div>
+                                <img src={item.img} alt={item.name} className={`object-cover w-[50vw] ${item.rotation}`} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
 
         </section>

@@ -5,16 +5,18 @@ import RDRO from "/RDRO.jpg"
 const projects = [
     {
         name: "Event Management System",
-        rotation: "md:rotation-[8deg] rotate-0",
+        rotation: "md:rotate-[-8deg]",
         img: `${Gaming_room}`
     },
     {
         name: "Chat App",
-        rotation: "md:rotation-[8deg] rotate-0",
+        rotation: "md:rotate-[8deg]",
         img: `${Rdr2}`
     },
     {
-        img: `${RDRO}`
+        name: "chummaa",
+        img: `${RDRO}`,
+        rotation: "md:rotate-[-8deg]"
     }
 ]
 
