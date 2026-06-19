@@ -8,6 +8,8 @@ const Projects = () => {
 
     const sectionRef = useRef(null)
     const headingLineRef = useRef(null)
+    const projectRef = useRef(null)
+    const scrollRef = useRef(null)
 
     useGSAP(() => {
 
@@ -32,7 +34,43 @@ const Projects = () => {
                 ease: "power3.out",
             })
 
-    })
+        const mainTrack = gsap.to(scrollRef.current, {
+            x: () => -(scrollRef.current.scrollWidth - window.innerWidth),
+            ease: "none",
+            scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top top",
+                end: () => `+=${scrollRef.current.scrollWidth}`,
+                pin: true,
+                anticipatePin: 1,
+                scrub: 1,
+                invalidateOnRefresh: true
+            }
+        })
+
+        const boxes = gsap.utils.toArray(".project-slide")
+
+        boxes.forEach((box) => {
+            const randomRotation = gsap.utils.random(-20, 30)
+            const randomY = gsap.utils.random(-100, 50)
+            const randomXoffSet = gsap.utils.random(-50, 50)
+
+            gsap.to(box, {
+                rotation: randomRotation,
+                y: randomY,
+                x: randomXoffSet,
+                ease: "power1.inOut",
+                scrollTrigger: {
+                    trigger: box,
+                    containerAnimation: mainTrack,
+                    start: "left right",
+                    end: "right left",
+                    scrub: 1
+                }
+            })
+        })
+
+    }, { scope: sectionRef })
 
     return (
         <section
@@ -40,7 +78,7 @@ const Projects = () => {
             ref={sectionRef}
             className="min-h-screen min-w-screen p-5 py-10">
 
-            <div className="text-center">
+            <div className="text-center px-10">
                 <h1
                     id="heading"
                     className="md:text-8xl text-5xl">
@@ -53,19 +91,22 @@ const Projects = () => {
             </div>
 
             {/* Prject slider */}
-            <div className="mt-8 lg:mt-18 sm:mr-10 max-w-dvh min-h-[70vh]">
-                <div className="slider flex flex-col lg:flex-row gap-5">
+            <div ref={projectRef} className="mt-8 lg:mt-18 sm:mr-10 max-w-dvh min-h-[70vh]">
+                <div
+                    ref={scrollRef}
+                    className="slider flex flex-col lg:flex-row gap-5">
                     {projects.map((item) => (
-                        <div key={item.name}
-                            className="w-dvw shrink-0 flex justify-center"
+                        <div
+                            key={item.name}
+                            className="project-slide w-dvw shrink-0 flex justify-center"
                         >
-                            <div className="flex justify-between w-2xl md:w-4xl lg:w-7xl border-2">
-                                <div className="w-full h-fit text-center overflow-hidden z-2">
+                            <div className="flex justify-between w-2xl md:w-4xl lg:w-7xl pointer-events-none">
+                                <div className="w-full h-full text-center overflow-hidden">
                                     <h1 className="font-bold text-2xl md:text-5xl lg:text-7xl">
                                         {item.name}
                                     </h1>
                                 </div>
-                                <img src={item.img} alt={item.name} className={`object-cover w-[50vw] ${item.rotation}`} />
+                                <img src={item.img} alt={item.name} className={`object-cover w-[50vw]`} />
                             </div>
                         </div>
                     ))}
