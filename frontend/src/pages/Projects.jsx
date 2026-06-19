@@ -3,6 +3,7 @@ import gsap from "gsap"
 import ScrollTrigger from "gsap/ScrollTrigger"
 import { useRef } from "react"
 import projects from "../config/Projects"
+import { SplitText } from "gsap/all"
 
 const Projects = () => {
 
@@ -55,19 +56,51 @@ const Projects = () => {
             const randomY = gsap.utils.random(-100, 50)
             const randomXoffSet = gsap.utils.random(-50, 50)
 
-            gsap.to(box, {
-                rotation: randomRotation,
-                y: randomY,
-                x: randomXoffSet,
-                ease: "power1.inOut",
-                scrollTrigger: {
-                    trigger: box,
-                    containerAnimation: mainTrack,
-                    start: "left right",
-                    end: "right left",
-                    scrub: 1
-                }
-            })
+            // Animate Slide Image
+            const img = box.querySelector("img")
+            if (img) {
+                gsap.to(img, {
+                    rotation: randomRotation,
+                    y: randomY,
+                    x: randomXoffSet,
+                    ease: "power1.inOut",
+                    scrollTrigger: {
+                        trigger: box,
+                        containerAnimation: mainTrack,
+                        start: "left right",
+                        end: "right left",
+                        scrub: 1
+                    }
+                })
+            }
+
+            // Animate Slide Text (Fixed Scoping & Added containerAnimation)
+            const heading = box.querySelector(".splitText h1")
+            if (heading) {
+                const splitText = new SplitText(heading, {
+                    type: "chars"
+                })
+
+                gsap.fromTo(splitText.chars,
+                    {
+                        y: -100,
+                        opacity: 0
+                    },
+                    {
+                        y: 150,
+                        opacity: 1,
+                        stagger: 0.05, // Lowered for a cleaner scroll experience
+                        ease: "power1.inOut",
+                        scrollTrigger: {
+                            trigger: box,
+                            containerAnimation: mainTrack, // Crucial for horizontal sub-animations
+                            start: "left 85%",
+                            end: "left 45%",
+                            scrub: 1
+                        }
+                    }
+                )
+            }
         })
 
     }, { scope: sectionRef })
@@ -101,12 +134,12 @@ const Projects = () => {
                             className="project-slide w-dvw shrink-0 flex justify-center"
                         >
                             <div className="flex justify-between w-2xl md:w-4xl lg:w-7xl pointer-events-none">
-                                <div className="w-full h-full text-center overflow-hidden">
-                                    <h1 className="font-bold text-2xl md:text-5xl lg:text-7xl">
+                                <div className="w-full h-full text-center overflow-hidden splitText">
+                                    <h1 className="font-bold text-2xl md:text-5xl lg:text-6xl">
                                         {item.name}
                                     </h1>
                                 </div>
-                                <img src={item.img} alt={item.name} className={`object-cover w-[50vw]`} />
+                                <img src={item.img} alt={item.name} className={`object-cover w-[50vw] rounded-2xl`} />
                             </div>
                         </div>
                     ))}
