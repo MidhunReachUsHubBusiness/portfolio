@@ -50,10 +50,10 @@ const Projects = () => {
                     scrollTrigger: {
                         trigger: sectionRef.current,
                         start: "top top",
-                        end: () => `+=${scrollRef.current.scrollWidth}`,
+                        end: () => `+=${scrollRef.current.scrollWidth * 0.6}`,
                         pin: true,
                         anticipatePin: 1,
-                        scrub: 1,
+                        scrub: 0.6,
                         invalidateOnRefresh: true
                     }
                 });

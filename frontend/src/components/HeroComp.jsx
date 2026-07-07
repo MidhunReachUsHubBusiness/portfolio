@@ -1,6 +1,47 @@
 import { motion } from 'framer-motion'
+import { useEffect, useMemo, useState } from 'react'
 
 const HeroComp = () => {
+
+    const [text, setText] = useState("");
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [loopNum, setLoopNum] = useState(0);
+
+    const ROLES = useMemo(() => (
+        [
+            "Web Developer",
+            "MERN Stack Dev",
+            "Django Developer",
+            "Full-Stack Developer"
+        ]
+    ), [])
+
+    useEffect(() => {
+        let timer;
+        const i = loopNum % ROLES.length;
+        const fullText = ROLES[i];
+
+        if (isDeleting) {
+            timer = setTimeout(() => {
+                setText(fullText.substring(0, text.length - 1));
+            }, 50);
+        } else {
+            timer = setTimeout(() => {
+                setText(fullText.substring(0, text.length + 1));
+            }, 120);
+        }
+
+        if (!isDeleting && text === fullText) {
+            timer = setTimeout(() => setIsDeleting(true), 1500);
+        } else if (isDeleting && text === "") {
+            setIsDeleting(false);
+            setLoopNum(loopNum + 1);
+        }
+
+        return () => clearTimeout(timer);
+
+    }, [text, isDeleting, loopNum]);
+
     return (
         <>
             <div className='fixed top-0 left-0 w-full h-20 bg-linear-to-b from-black/50 to-transparent backdrop-blur-sm z-40' />
@@ -21,9 +62,17 @@ const HeroComp = () => {
                             delay: 1.5,
                             duration: 1.5
                         }}
-                        className='text-5xl md:text-7xl lg:text-8xl font-bold z-60 mb-6'>
+                        className='text-5xl md:text-7xl lg:text-6xl font-bold z-60 mb-6'>
 
-                        Building Fast <br /> Reliable result
+                        Hi... Iam Midhun M <br /> Iam a
+                        <span className='text-blue-500 inline-block min-w-[300px]'>
+                            {text}
+                            <motion.span
+                                animate={{ opacity: [1, 0, 1] }}
+                                transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+                                className="inline-block w-[4px] h-[1em] bg-blue-500 ml-1 rounded-full"
+                            />
+                        </span>
                     </motion.h1>
                     <motion.p
                         initial={{ opacity: 0, y: 80 }}
