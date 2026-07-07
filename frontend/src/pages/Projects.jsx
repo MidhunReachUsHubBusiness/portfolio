@@ -179,7 +179,7 @@ const Projects = () => {
                             className="project-slide w-dvw shrink-0 flex justify-center"
                         >
                             <div className="flex gap-5 flex-col lg:flex-row items-center justify-between w-2xl
-                                 md:w-4xl lg:w-7xl pointer-events-none">
+                                 md:w-4xl lg:w-7xl">
 
                                 <div className="w-full h-full text-center overflow-hidden splitText">
                                     <h1 className="font-bold text-2xl md:text-5xl lg:text-6xl">
@@ -187,7 +187,18 @@ const Projects = () => {
                                     </h1>
                                 </div>
 
-                                <img src={item.img} alt={item.name} className='object-cover w-[70vw] lg:w-[50vw] rounded-2xl' />
+                                <a
+                                    href={item.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="shrink-0"
+                                >
+                                    <img
+                                        src={item.img}
+                                        alt={item.name}
+                                        className="object-cover w-[70vw] lg:w-[40vw] rounded-2xl"
+                                    />
+                                </a>
                             </div>
                         </div>
                     ))}

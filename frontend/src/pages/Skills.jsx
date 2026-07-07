@@ -15,6 +15,28 @@ const Skills = () => {
     useGSAP(() => {
         const media = gsap.matchMedia();
 
+        gsap.fromTo(".vertical-line",
+            {
+                scaleY: 0,
+                transformOrigin: "top center",
+                y: 300,
+                opacity: 0
+            },
+            {
+                y: 0,
+                scaleY: 1,
+                opacity: 1,
+                duration: 0.8,
+                ease: "power3.inOut",
+                scrollTrigger: {
+                    trigger: headingLineRef.current,
+                    start: "top 90%",
+                    end: "top 50%",
+                    toggleActions: "play none none reverse",
+                }
+            }
+        );
+
         media.add({
             isDesktop: "(min-width: 1024px)",
             isMobile: "(max-width: 1023px)"
@@ -132,7 +154,7 @@ const Skills = () => {
             <div className="relative max-w-4xl mx-auto">
 
                 {/* 1. The Central Vertical Line with Gradient Accent */}
-                <div className="absolute top-0 bottom-0 left-[20px] md:left-1/2 w-[2px] bg-slate-800 md:-translate-x-1/2 z-0">
+                <div className="vertical-line absolute top-0 bottom-0 left-[20px] md:left-1/2 w-[2px] bg-slate-800 md:-translate-x-1/2 z-0">
                     <div className="absolute inset-0 bg-gradient-to-b from-indigo-500 via-purple-500 to-cyan-500 opacity-50" />
                 </div>
 

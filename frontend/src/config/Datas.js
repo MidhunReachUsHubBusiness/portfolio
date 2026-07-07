@@ -1,22 +1,22 @@
-import Gaming_room from "/gaming-room.png"
-import Rdr2 from '/rdr2.jpg'
-import RDRO from "/RDRO.jpg"
+import EventManagement from "/event-management.png"
+import ChatApp from '/chat-app.png'
+import DiscordBot from "/discord-bot.png"
 
 export const projects = [
     {
         name: "Event Management System",
-        rotation: "md:rotate-[-8deg]",
-        img: `${Gaming_room}`
+        img: `${EventManagement}`,
+        link: "https://github.com/MidhunSreekkuttan/Event-Management"
     },
     {
         name: "Chat App",
-        rotation: "md:rotate-[8deg]",
-        img: `${Rdr2}`
+        img: `${ChatApp}`,
+        link: "https://chat-app-frontend-beta-liart.vercel.app"
     },
     {
-        name: "chummaa",
-        img: `${RDRO}`,
-        rotation: "md:rotate-[-8deg]"
+        name: "Discord Bot",
+        img: `${DiscordBot}`,
+        link: "https://github.com/MidhunSreekkuttan/Discord-Bot"
     }
 ]
 
