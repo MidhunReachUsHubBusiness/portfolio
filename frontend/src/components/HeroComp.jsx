@@ -77,22 +77,6 @@ const HeroComp = () => {
                         </span>
                     </motion.h1>
 
-                    <motion.p
-                        initial={{ opacity: 0, y: 80 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{
-                            type: "spring",
-                            stiffness: "40",
-                            damping: 25,
-                            delay: 1.7,
-                            duration: 1.5
-                        }}
-                        className='text-base sm:text-lg md:text-xl lg:text-2xl text-slate-300 w-full max-w-3xl text-left md:text-justify mt-4 leading-relaxed'>
-
-                        I am a versatile Full-Stack Developer specializing in building robust, scalable web applications using
-                        React.js and Python (Django). With a strong eye for responsive, modern design utilizing Tailwind CSS and
-                        deep expertise in architecting and consuming REST APIs, I create seamless end-to-end user experiences.
-                    </motion.p>
                 </div>
 
                 {/* Right Side (If you plan to add an image/avatar later, it will sit neatly here on XL screens) */}

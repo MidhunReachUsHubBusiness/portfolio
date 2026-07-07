@@ -7,7 +7,6 @@ const About = () => {
     const sectionRef = useRef(null);
 
     useGSAP(() => {
-
         gsap.fromTo(".about-title",
             { y: 100, opacity: 0 },
             {
@@ -46,28 +45,36 @@ const About = () => {
             id="about"
             className="min-h-screen relative bg-linear-to-b from-black to-[#9a74cf50] py-20 overflow-hidden"
         >
-            <div className="flex flex-col justify-center items-center h-full px-4 mx-auto">
+            <div className="flex flex-col justify-center items-center h-full px-6 sm:px-10 mx-auto">
 
-                <h1 className="about-title text-4xl md:text-6xl font-bold sm:mb-16 text-center opacity-0">
+                <h1 className="about-title text-4xl md:text-6xl font-bold mb-10 sm:mb-16 text-center opacity-0">
                     About Me
                 </h1>
 
-                <div className="about-text-container relative flex xl:flex-row flex-col-reverse items-center justify-between lg:px-24 px-10 w-full">
+                <div className="about-text-container relative flex xl:flex-row flex-col-reverse items-center justify-between
+                     lg:px-24 w-full max-w-7xl">
 
                     {/* Left Side */}
-                    <div className="z-30">
-                        <h1 className="about-text text-5xl md:text-7xl lg:text-8xl font-bold z-60 mb-6 opacity-0 text-slate-300">
+                    <div className="z-30 w-full flex flex-col justify-center">
+                        <h1 className="about-text text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold z-60 mb-6 opacity-0
+                           text-slate-300 leading-tight">
                             Buildin<span className="text-blue-400">g</span> <span className="text-blue-400">Fast</span>
                             <br /> Reliab<span className="text-blue-400">le</span> result
                         </h1>
-                        <p className="about-text text-sm w-[45vw] md:text-xl md:w-[50vw] lg:text-2xl lg:w-2xl
-                             text-slate-300 max-w-2xl text-justify opacity-0">
+
+                        {/* 2. Fixed responsiveness: Removed vw, added w-full, adjusted text sizes and alignment */}
+                        <p className="about-text text-base sm:text-lg md:text-xl lg:text-2xl text-slate-300 w-full max-w-3xl 
+                            text-left md:text-justify opacity-0 leading-relaxed">
                             I am a versatile Full-Stack Developer specializing in building robust, scalable web applications
                             using React.js and Python (Django). With a strong eye for responsive, modern design utilizing
                             Tailwind CSS and deep expertise in architecting and consuming REST APIs, I create seamless
                             end-to-end user experiences.
                         </p>
                     </div>
+
+                    {/* Right Side (Placeholder for future image/graphic) */}
+                    {/* <div className="w-full xl:w-1/2 flex justify-center mb-10 xl:mb-0"></div> */}
+
                 </div>
             </div>
         </section>
