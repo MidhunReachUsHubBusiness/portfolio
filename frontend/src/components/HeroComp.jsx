@@ -5,7 +5,8 @@ const HeroComp = () => {
         <>
             <div className='fixed top-0 left-0 w-full h-20 bg-linear-to-b from-black/50 to-transparent backdrop-blur-sm z-40' />
 
-            <div className='relative min-h-screen h-fit  flex xl:flex-row 
+            <div id='home'
+                className='relative min-h-screen h-fit  flex xl:flex-row 
                  flex-col-reverse items-center justify-between lg:px-24 px-10 overflow-hidden'>
 
                 {/* left side */}
