@@ -4,66 +4,112 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { skillsData } from '../config/Datas'
 
+// Register plugins!
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
 const Skills = () => {
     const containerRef = useRef(null);
-    const headingref = useRef(null)
-    const headingLineRef = useRef(null)
+    const headingref = useRef(null);
+    const headingLineRef = useRef(null);
 
     useGSAP(() => {
+        const media = gsap.matchMedia();
 
-        const media = gsap.matchMedia()
+        media.add({
+            isDesktop: "(min-width: 1024px)",
+            isMobile: "(max-width: 1023px)"
+        }, (context) => {
+            let { isDesktop, isMobile } = context.conditions;
 
-        media.add("(min-width: 1024px)", () => {
+            if (isDesktop) {
 
-            const timeLine = gsap.timeline({
-                scrollTrigger: {
-                    trigger: headingref.current,
-                    start: "top 90%",
-                    end: "top 50%",
-                    toggleActions: "play none none reverse"
-                }
-            })
-
-            timeLine.from(headingref.current, {
-                y: 200,
-                opacity: 0,
-                duration: 0.5,
-            })
-                .to(headingLineRef.current, {
-                    width: "100%",
-                    duration: 1,
-                    opacity: 1,
-                    ease: "power3.out",
-                })
-
-        })
-
-        const items = gsap.utils.toArray('.skill-item');
-
-        items.forEach((item, index) => {
-            const isLeft = index % 2 === 0;
-            const xOffset = isLeft ? -80 : 80;
-
-            gsap.fromTo(item,
-                {
-                    opacity: 0,
-                    x: xOffset,
-                    scale: 0.9
-                },
-                {
-                    opacity: 1,
-                    x: 0,
-                    scale: 1,
-                    duration: 1,
-                    ease: "power3.out",
+                const timeLine = gsap.timeline({
                     scrollTrigger: {
-                        trigger: item,
+                        trigger: headingref.current,
+                        start: "top 90%",
+                        end: "top 50%",
+                        toggleActions: "play none none reverse",
+                    }
+                });
+
+                timeLine.from(headingref.current, {
+                    y: 200,
+                    opacity: 0,
+                    duration: 0.5,
+                })
+                    .to(headingLineRef.current, {
+                        width: "100%",
+                        duration: 1,
+                        opacity: 1,
+                        ease: "power3.out",
+                    });
+
+                const items = gsap.utils.toArray('.skill-item');
+                items.forEach((item, index) => {
+                    const isLeft = index % 2 === 0;
+                    const xOffset = isLeft ? -80 : 80;
+
+                    gsap.fromTo(item,
+                        { opacity: 0, x: xOffset, scale: 0.5 },
+                        {
+                            opacity: 1,
+                            x: 0,
+                            scale: 1,
+                            duration: 1,
+                            ease: "power3.out",
+                            scrollTrigger: {
+                                trigger: item,
+                                start: "top 85%",
+                                end: "top 50%",
+                                toggleActions: "play none none reverse",
+                            }
+                        }
+                    );
+                });
+            }
+
+            if (isMobile) {
+
+                const timeLine = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: headingref.current,
                         start: "top 85%",
                         end: "top 50%",
                         toggleActions: "play none none reverse",
                     }
-                }
-            );
+                });
+
+                timeLine.fromTo(headingref.current,
+                    { y: 100, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.5 }
+                )
+                    .to(headingLineRef.current, {
+                        width: "100%",
+                        duration: 1,
+                        opacity: 1,
+                        ease: "power3.out",
+                    });
+
+                const items = gsap.utils.toArray('.skill-item');
+                items.forEach((item) => {
+                    gsap.fromTo(item,
+                        { opacity: 0, y: 50, scale: 0.5 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            duration: 0.8,
+                            ease: "power3.out",
+                            scrollTrigger: {
+                                trigger: item,
+                                start: "top 85%",
+                                end: "top 50%",
+                                toggleActions: "play none none reverse",
+                            }
+                        }
+                    );
+                });
+            }
         });
 
     }, { scope: containerRef });
