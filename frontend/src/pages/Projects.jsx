@@ -1,119 +1,154 @@
-import { useGSAP } from "@gsap/react"
-import gsap from "gsap"
-import ScrollTrigger from "gsap/ScrollTrigger"
-import { useRef } from "react"
-import { projects } from "../config/Datas"
-import { SplitText } from "gsap/all"
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/all";
+import { useRef } from "react";
+import { projects } from "../config/Datas";
 
 const Projects = () => {
-
-    const sectionRef = useRef(null)
-    const headingLineRef = useRef(null)
-    const projectRef = useRef(null)
-    const scrollRef = useRef(null)
+    const sectionRef = useRef(null);
+    const headingLineRef = useRef(null);
+    const projectRef = useRef(null);
+    const scrollRef = useRef(null);
 
     useGSAP(() => {
+        const mm = gsap.matchMedia();
 
-        const timeLine = gsap.timeline({
-            scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top 70%",
-                toggleActions: "play none none reverse",
+        mm.add({
+            isDesktop: "(min-width: 1024px)",
+            isMobile: "(max-width: 1023px)"
+        }, (context) => {
+            let { isDesktop, isMobile } = context.conditions;
+
+            if (isDesktop) {
+                const timeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: isDesktop ? "top 70%" : "top 90%",
+                        end: "top 50%",
+                        toggleActions: "play none none reverse",
+                    }
+                });
+
+                timeline.from("#heading", {
+                    y: isDesktop ? 200 : 150,
+                    opacity: 0,
+                    duration: 0.5,
+                })
+                    .to(headingLineRef.current, {
+                        width: "100%",
+                        duration: 0.5,
+                        opacity: 1,
+                        ease: "power3.out",
+                    });
             }
-        })
 
-        timeLine.from("#heading", {
-            y: 200,
-            opacity: 0,
-            duration: 0.5,
-        })
+            if (isDesktop) {
+                const mainTrack = gsap.to(scrollRef.current, {
+                    x: () => -(scrollRef.current.scrollWidth - window.innerWidth),
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: "top top",
+                        end: () => `+=${scrollRef.current.scrollWidth}`,
+                        pin: true,
+                        anticipatePin: 1,
+                        scrub: 1,
+                        invalidateOnRefresh: true
+                    }
+                });
 
-            .to(headingLineRef.current, {
-                width: "100%",
-                duration: 1,
-                opacity: 1,
-                ease: "power3.out",
-            })
+                const boxes = gsap.utils.toArray(".project-slide");
 
-        // Responsive GSAP MatchMedia
-        const mm = gsap.matchMedia()
+                boxes.forEach((box) => {
+                    const randomRotation = gsap.utils.random(-20, 30);
+                    const randomY = gsap.utils.random(-100, 50);
+                    const randomXoffSet = gsap.utils.random(-50, 50);
 
-        mm.add("(min-width: 1024px)", () => {
-
-            const mainTrack = gsap.to(scrollRef.current, {
-                x: () => -(scrollRef.current.scrollWidth - window.innerWidth),
-                ease: "none",
-                scrollTrigger: {
-                    trigger: sectionRef.current,
-                    start: "top top",
-                    end: () => `+=${scrollRef.current.scrollWidth}`,
-                    pin: true,
-                    anticipatePin: 1,
-                    scrub: 1,
-                    invalidateOnRefresh: true
-                }
-            })
-
-            const boxes = gsap.utils.toArray(".project-slide")
-
-            boxes.forEach((box) => {
-                const randomRotation = gsap.utils.random(-20, 30)
-                const randomY = gsap.utils.random(-100, 50)
-                const randomXoffSet = gsap.utils.random(-50, 50)
-
-                // Animate Slide Image
-                const img = box.querySelector("img")
-                if (img) {
-                    gsap.to(img, {
-                        rotation: randomRotation,
-                        y: randomY,
-                        x: randomXoffSet,
-                        ease: "power1.inOut",
-                        scrollTrigger: {
-                            trigger: box,
-                            containerAnimation: mainTrack,
-                            start: "left right",
-                            end: "right left",
-                            scrub: 1
-                        }
-                    })
-                }
-
-                // Animate Slide Text (Fixed Scoping & Added containerAnimation)
-                const heading = box.querySelector(".splitText h1")
-                if (heading) {
-                    const splitText = new SplitText(heading, {
-                        type: "chars"
-                    })
-
-                    gsap.fromTo(splitText.chars,
-                        {
-                            y: -100,
-                            opacity: 0
-                        },
-                        {
-                            y: 150,
-                            opacity: 1,
-                            stagger: 0.05,
+                    const img = box.querySelector("img");
+                    if (img) {
+                        gsap.to(img, {
+                            rotation: randomRotation,
+                            y: randomY,
+                            x: randomXoffSet,
                             ease: "power1.inOut",
                             scrollTrigger: {
                                 trigger: box,
                                 containerAnimation: mainTrack,
-                                start: "left 60%",
-                                end: "left 45%",
+                                start: "left right",
+                                end: "right left",
                                 scrub: 1
                             }
+                        });
+                    }
+
+                    const heading = box.querySelector(".splitText h1");
+                    if (heading) {
+                        const splitText = new SplitText(heading, { type: "chars" });
+
+                        gsap.fromTo(splitText.chars,
+                            { y: -100, opacity: 0 },
+                            {
+                                y: 150,
+                                opacity: 1,
+                                stagger: 0.05,
+                                ease: "power1.inOut",
+                                scrollTrigger: {
+                                    trigger: box,
+                                    containerAnimation: mainTrack,
+                                    start: "left 60%",
+                                    end: "left 45%",
+                                    scrub: 1
+                                }
+                            }
+                        );
+                    }
+                });
+            }
+
+            if (isMobile) {
+                const mobileTimeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: sectionRef.current,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse",
+                    }
+                });
+
+                mobileTimeline.fromTo("#heading",
+                    { y: 100, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.5 }
+                )
+                    .to(headingLineRef.current, {
+                        width: "100%",
+                        duration: 0.5,
+                        opacity: 1,
+                        ease: "power3.out",
+                    });
+
+                const boxes = gsap.utils.toArray(".project-slide");
+
+                boxes.forEach((box) => {
+                    gsap.fromTo(box,
+                        { y: 80, opacity: 0 },
+                        {
+                            y: 0,
+                            opacity: 1,
+                            duration: 0.6,
+                            ease: "power2.out",
+                            scrollTrigger: {
+                                trigger: box,
+                                start: "top 85%",
+                                toggleActions: "play none none reverse",
+                            }
                         }
-                    )
-                }
-            })
+                    );
+                });
+            }
 
-        })
+        });
 
-        // Cleanup media queries on unmount automatically
-        return () => mm.revert();
-
-    }, { scope: sectionRef })
+    }, { scope: sectionRef });
 
     return (
         <section
@@ -133,7 +168,7 @@ const Projects = () => {
                     className="w-0 h-1 bg-amber-50 mt-3 opacity-0 mx-auto" />
             </div>
 
-            {/* Prject slider */}
+            {/* Project slider */}
             <div ref={projectRef} className="mt-8 lg:mt-18 sm:mr-10 max-w-dvh min-h-[70vh]">
                 <div
                     ref={scrollRef}
@@ -154,14 +189,13 @@ const Projects = () => {
 
                                 <img src={item.img} alt={item.name} className='object-cover w-[70vw] lg:w-[50vw] rounded-2xl' />
                             </div>
-
                         </div>
                     ))}
                 </div>
             </div>
 
         </section>
-    )
+    );
 }
 
-export default Projects
+export default Projects;
