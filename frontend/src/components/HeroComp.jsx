@@ -11,8 +11,8 @@ const HeroComp = () => {
         [
             "Web Developer",
             "MERN Stack Dev",
-            "Django Developer",
-            "Full-Stack Developer"
+            "Django Dev",
+            "Full-Stack Dev"
         ]
     ), [])
 
@@ -50,8 +50,9 @@ const HeroComp = () => {
                 className='relative min-h-screen h-fit  flex xl:flex-row 
                  flex-col-reverse items-center justify-between lg:px-24 px-10 overflow-hidden'>
 
-                {/* left side */}
-                <div className='z-30'>
+                {/* Left Side Content */}
+                <div className='z-30 w-full max-w-4xl flex flex-col justify-center'>
+
                     <motion.h1
                         initial={{ opacity: 0, y: 80 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -62,18 +63,20 @@ const HeroComp = () => {
                             delay: 1.5,
                             duration: 1.5
                         }}
-                        className='text-5xl md:text-7xl lg:text-6xl font-bold z-60 mb-6'>
+                        className='text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold z-60 mb-6 leading-tight'>
 
-                        Hi... Iam Midhun M <br /> Iam a
-                        <span className='text-blue-500 inline-block min-w-[300px]'>
+                        Hi... I am Midhun M <br /> I am a <br className="block sm:hidden" />
+
+                        <span className='text-blue-500 inline-flex items-center min-w-[220px] sm:min-w-[300px] md:min-w-[350px]'>
                             {text}
                             <motion.span
                                 animate={{ opacity: [1, 0, 1] }}
                                 transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-                                className="inline-block w-[4px] h-[1em] bg-blue-500 ml-1 rounded-full"
+                                className="inline-block w-[3px] sm:w-[4px] h-[1em] bg-blue-500 ml-1 rounded-full"
                             />
                         </span>
                     </motion.h1>
+
                     <motion.p
                         initial={{ opacity: 0, y: 80 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -84,14 +87,20 @@ const HeroComp = () => {
                             delay: 1.7,
                             duration: 1.5
                         }}
-                        className='text-sm w-[45vw] md:text-xl md:w-[50vw] lg:text-2xl lg:w-2xl text-slate-300 max-w-2xl 
-                             text-justify'>
+                        className='text-base sm:text-lg md:text-xl lg:text-2xl text-slate-300 w-full max-w-3xl text-left md:text-justify mt-4 leading-relaxed'>
 
                         I am a versatile Full-Stack Developer specializing in building robust, scalable web applications using
                         React.js and Python (Django). With a strong eye for responsive, modern design utilizing Tailwind CSS and
                         deep expertise in architecting and consuming REST APIs, I create seamless end-to-end user experiences.
                     </motion.p>
                 </div>
+
+                {/* Right Side (If you plan to add an image/avatar later, it will sit neatly here on XL screens) */}
+                {/* <div className="w-full xl:w-1/2 flex justify-center mt-10 xl:mt-0"> 
+                       <img src="..." />
+                    </div> 
+                */}
+
             </div>
         </>
     )
