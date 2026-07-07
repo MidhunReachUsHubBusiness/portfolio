@@ -1,0 +1,139 @@
+import { useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { skillsData } from '../config/Datas'
+
+const Skills = () => {
+    const containerRef = useRef(null);
+    const headingref = useRef(null)
+    const headingLineRef = useRef(null)
+
+    useGSAP(() => {
+
+        const media = gsap.matchMedia()
+
+        media.add("(min-width: 1024px)", () => {
+
+            const timeLine = gsap.timeline({
+                scrollTrigger: {
+                    trigger: headingref.current,
+                    start: "top 90%",
+                    end: "top 50%",
+                    toggleActions: "play none none reverse"
+                }
+            })
+
+            timeLine.from(headingref.current, {
+                y: 200,
+                opacity: 0,
+                duration: 0.5,
+            })
+                .to(headingLineRef.current, {
+                    width: "100%",
+                    duration: 1,
+                    opacity: 1,
+                    ease: "power3.out",
+                })
+
+        })
+
+        const items = gsap.utils.toArray('.skill-item');
+
+        items.forEach((item, index) => {
+            const isLeft = index % 2 === 0;
+            const xOffset = isLeft ? -80 : 80;
+
+            gsap.fromTo(item,
+                {
+                    opacity: 0,
+                    x: xOffset,
+                    scale: 0.9
+                },
+                {
+                    opacity: 1,
+                    x: 0,
+                    scale: 1,
+                    duration: 1,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: item,
+                        start: "top 85%",
+                        end: "top 50%",
+                        toggleActions: "play none none reverse",
+                    }
+                }
+            );
+        });
+
+    }, { scope: containerRef });
+
+    return (
+        <div
+            ref={containerRef}
+            id='skills'
+            className="bg-slate-950 min-h-screen py-15 px-15 overflow-hidden">
+
+            <div className='flex flex-col items-center justify-center mb-10'>
+                <h1
+                    ref={headingref}
+                    className='text-4xl md:text-6xl lg:text-7xl'>
+                    My Skills
+                </h1>
+                <div ref={headingLineRef} className='mx-auto mt-5 h-1 w-0 opacity-0 bg-amber-50' />
+            </div>
+
+            <div className="relative max-w-4xl mx-auto">
+
+                {/* 1. The Central Vertical Line with Gradient Accent */}
+                <div className="absolute top-0 bottom-0 left-[20px] md:left-1/2 w-[2px] bg-slate-800 md:-translate-x-1/2 z-0">
+                    <div className="absolute inset-0 bg-gradient-to-b from-indigo-500 via-purple-500 to-cyan-500 opacity-50" />
+                </div>
+
+                {skillsData.map((skill, index) => {
+                    const isLeft = index % 2 === 0;
+
+                    return (
+                        <div
+                            key={skill.id}
+                            className={`skill-item relative w-full md:w-1/2 py-8 pl-12 md:px-12 z-10 
+                                ${isLeft ? 'md:left-0 md:text-right' : 'md:left-1/2 text-left'}`
+                            }
+                        >
+                            {/* 2. Connection Dot on the line */}
+                            <div className="absolute top-1/2 left-[20px] md:left-auto md:right-0 
+                                md:translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-slate-950 border-2 border-indigo-400 
+                                    rounded-full z-20 hidden md:block">
+                                <div className="w-full h-full rounded-full bg-indigo-500 animate-ping opacity-20" />
+                            </div>
+
+                            {/* 3. Skill Card - Glassmorphism style */}
+                            <div className="bg-slate-900/50 backdrop-blur-sm p-6 rounded-xl relative shadow-2xl 
+                                shadow-indigo-500/5 border border-slate-200 group hover:border-indigo-500/50 
+                                    transition-colors duration-300">
+                                <h3 className="text-xl font-bold text-white mb-2 group-hover:text-indigo-400 transition-colors">
+                                    {skill.name}
+                                </h3>
+                                <p className="text-slate-400 text-sm leading-relaxed">
+                                    {skill.description}
+                                </p>
+
+                                {/* 4. Dark Theme Triangle Arrow */}
+                                <div
+                                    className={`absolute top-1/2 -translate-y-1/2 w-0 h-0 border-y-[10px] border-y-transparent
+                                        ${isLeft
+                                            ? '-left-[10px] border-r-[10px] border-r-slate-800 md:left-auto md:-right-[10px] md:border-r-0 md:border-l-[10px] md:border-l-slate-800'
+                                            : '-left-[10px] border-r-[10px] border-r-slate-800'
+                                        }`
+                                    }
+                                ></div>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
+export default Skills;

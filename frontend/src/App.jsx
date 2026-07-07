@@ -8,6 +8,7 @@ import About from './pages/About'
 import Projects from './pages/Projects'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
+import Skills from './pages/Skills'
 
 const App = () => {
 
@@ -39,6 +40,8 @@ const App = () => {
       <About />
 
       <Projects />
+
+      <Skills />
 
     </>
 

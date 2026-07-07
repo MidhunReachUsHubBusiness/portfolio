@@ -14,7 +14,7 @@ const Header = () => {
         message: ""
     })
 
-    const menuItems = ["Home", "About", "Projects", "Docs"];
+    const menuItems = ["Home", "About", "Projects", "Skills"];
 
     const handleChange = (e) => {
         const { name, value } = e.target

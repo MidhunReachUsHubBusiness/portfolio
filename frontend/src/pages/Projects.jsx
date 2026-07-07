@@ -2,7 +2,7 @@ import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 import ScrollTrigger from "gsap/ScrollTrigger"
 import { useRef } from "react"
-import projects from "../config/Projects"
+import { projects } from "../config/Datas"
 import { SplitText } from "gsap/all"
 
 const Projects = () => {
