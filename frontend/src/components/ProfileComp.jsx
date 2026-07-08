@@ -12,21 +12,54 @@ const ProfileComp = () => {
     const profileRef = useRef(null);
 
     useGSAP(() => {
-        gsap.fromTo(profileRef.current,
-            {
-                x: 0
-            },
-            {
-                y: "115vh",
-                x: "10px",
-                ease: "none",
-                scrollTrigger: {
-                    trigger: mainRef.current,
-                    start: "top top",
-                    end: "+=100%",
-                    scrub: 1,
-                }
-            });
+
+        const media = gsap.matchMedia()
+
+        media.add({
+            isDesktop: "(min-width: 1024px)",
+            isMobile: "(max-width: 1024px)"
+        }, (context) => {
+            const { isDesktop, isMobile } = context.conditions
+
+            if (isDesktop) {
+                gsap.fromTo(profileRef.current,
+                    {
+                        x: 0
+                    },
+                    {
+                        y: "115vh",
+                        x: "10px",
+                        ease: "none",
+                        scrollTrigger: {
+                            trigger: mainRef.current,
+                            start: "top top",
+                            end: "+=100%",
+                            scrub: 1,
+                        }
+                    });
+            }
+
+            if (isMobile) {
+                gsap.fromTo(profileRef.current,
+                    {
+                        x: 0
+                    },
+                    {
+                        y: "108vh",
+                        x: "25vw",
+                        ease: "none",
+                        scale: 0.7,
+                        scrollTrigger: {
+                            trigger: mainRef.current,
+                            start: "top top",
+                            end: "+=100%",
+                            scrub: 1,
+                        }
+                    });
+            }
+
+        })
+
     }, { scope: mainRef });
 
     return (
