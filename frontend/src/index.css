@@ -3,10 +3,11 @@
 @layer base {
 
    body {
-    @apply bg-black text-white font-serif overflow-x-hidden
+      @apply bg-black text-white font-serif overflow-x-hidden
    }
 
    * {
+      font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
       /* IE and Edge */
       -ms-overflow-style: none;
       /* Firefox */
@@ -19,26 +20,26 @@
    }
 }
 
-a{
+a {
    cursor: none;
 }
 
-button{
+button {
    cursor: none;
 }
 
-body{
+body {
    cursor: none;
 }
 
-input{
+input {
    cursor: none;
 }
 
-label{
-  cursor: none;
+label {
+   cursor: none;
 }
 
-textarea{
-  cursor: none;
+textarea {
+   cursor: none;
 }

@@ -14,7 +14,7 @@ const Header = () => {
         message: ""
     })
 
-    const menuItems = ["Home", "About", "Projects", "Skills"];
+    const menuItems = ["Home", "About", "Projects", "Skills", "Languages"];
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -85,10 +85,10 @@ const Header = () => {
                             delay: 0.7 + index * 0.2
                         }}
                         key={index}
-                        className='text-base tracking-wider transition-colors hover:text-gray-300 z-50'
+                        className='text-base tracking-wider transition-colors duration-200 text-gray-300 hover:text-white z-50'
                         href={`#${item.toLowerCase()}`}
                     >
-                        {item}
+                        <h1 className='text-lg'>{item}</h1>
                     </motion.a>
                 ))}
             </nav>

@@ -10,6 +10,7 @@ import ScrollTrigger from 'gsap/ScrollTrigger'
 import Skills from './pages/Skills'
 import ProfileComp from './components/ProfileComp'
 import Footer from './components/Footer'
+import Languages from './pages/Languages'
 
 const App = () => {
 
@@ -41,6 +42,8 @@ const App = () => {
       <Projects />
 
       <Skills />
+
+      <Languages />
 
       <Footer />
 

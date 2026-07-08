@@ -1,6 +1,8 @@
 import EventManagement from "/event-management.png"
 import ChatApp from '/chat-app.png'
 import DiscordBot from "/discord-bot.png"
+import { FaHtml5, FaCss3Alt, FaReact, FaBootstrap } from "react-icons/fa";
+import { SiDjango, SiJavascript, SiJquery, SiPython, SiTailwindcss } from "react-icons/si";
 
 export const projects = [
     {
@@ -95,6 +97,73 @@ export const skillsData = [
         id: 15,
         name: "Password Hashing",
         description: "Bcrypt, Salting, Secure Credential Storage"
+    },
+
+];
+
+export const languagesData = [
+    {
+        id: 1,
+        name: "React",
+        icon: FaReact,
+        color: "text-blue-500",
+        shadow: "hover:shadow-blue-500/40"
+    },
+    {
+        id: 2,
+        name: "JavaScript",
+        icon: SiJavascript,
+        color: "text-yellow-400",
+        shadow: "hover:shadow-yellow-400/20"
+    },
+    {
+        id: 3,
+        name: "Python",
+        icon: SiPython,
+        color: "text-blue-400",
+        shadow: "hover:shadow-blue-400/40"
+    },
+    {
+        id: 4,
+        name: "Django",
+        icon: SiDjango,
+        color: "text-green-500",
+        shadow: "hover:shadow-green-500/40"
+    },
+    {
+        id: 5,
+        name: "HTML5",
+        icon: FaHtml5,
+        color: "text-orange-500",
+        shadow: "hover:shadow-orange-500/40"
+    },
+    {
+        id: 6,
+        name: "Tailwind CSS",
+        icon: SiTailwindcss,
+        color: "text-blue-500",
+        shadow: "hover:shadow-blue-500/40"
+    },
+    {
+        id: 7,
+        name: "CSS3",
+        icon: FaCss3Alt,
+        color: "text-violet-500",
+        shadow: "hover:shadow-violet-500/40"
+    },
+    {
+        id: 8,
+        name: "Bootstrap",
+        icon: FaBootstrap,
+        color: "text-violet-600",
+        shadow: "hover:shadow-violet-700/40"
+    },
+    {
+        id: 9,
+        name: "Jquery",
+        icon: SiJquery,
+        color: "text-blue-400",
+        shadow: "hover:shadow-blue-400/40"
     },
 
 ];
