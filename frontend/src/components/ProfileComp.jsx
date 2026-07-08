@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { motion } from 'framer-motion'
 import HeroComp from './HeroComp'
 import About from '../pages/About'
 
@@ -11,23 +12,36 @@ const ProfileComp = () => {
     const profileRef = useRef(null);
 
     useGSAP(() => {
-        gsap.to(profileRef.current, {
-            y: "115vh",
-            x: "10px",
-            ease: "none",
-            scrollTrigger: {
-                trigger: mainRef.current,
-                start: "top top",
-                end: "+=100%",
-                scrub: 1,
-            }
-        });
+        gsap.fromTo(profileRef.current,
+            {
+                x: 0
+            },
+            {
+                y: "115vh",
+                x: "10px",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: mainRef.current,
+                    start: "top top",
+                    end: "+=100%",
+                    scrub: 1,
+                }
+            });
     }, { scope: mainRef });
 
     return (
         <div ref={mainRef} className="relative w-full text-white">
 
-            <div
+            <motion.div
+                initial={{ opacity: 0, x: 200 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                    type: "spring",
+                    stiffness: "40",
+                    damping: 25,
+                    delay: 1.5,
+                    duration: 1.5
+                }}
                 ref={profileRef}
                 className="absolute top-[30vh] sm:top-[20vh] sm:left-55 md:left-70 lg:left-auto lg:right-50 xl:right-[8vw] 
                     z-10 w-84 h-84 md:h-90 md:w-90 rounded-full overflow-hidden shadow-2xl"
@@ -37,7 +51,7 @@ const ProfileComp = () => {
                     alt="Midhun M"
                     className="w-full h-full object-cover"
                 />
-            </div>
+            </motion.div>
 
             {/* other sessions */}
             <HeroComp />
