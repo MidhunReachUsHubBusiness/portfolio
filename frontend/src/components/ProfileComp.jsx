@@ -45,7 +45,7 @@ const ProfileComp = () => {
                         x: 0
                     },
                     {
-                        y: "108vh",
+                        y: "100vh",
                         x: "25vw",
                         ease: "none",
                         scale: 0.7,

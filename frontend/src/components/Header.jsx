@@ -1,11 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { IoMenu, IoCloseSharp } from "react-icons/io5";
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { motion } from 'framer-motion'
 import { MainBtn } from '../config/Button';
 import { toast } from "react-hot-toast"
+import axios from 'axios'
 
 const Header = () => {
+
+    const backendUrl = import.meta.env.VITE_BACKEND_URL
+
     const [menuBar, setMenuBar] = useState(false);
     const [formOpen, setFormOpen] = useState(false)
     const [formData, setFormData] = useState({
@@ -13,6 +17,7 @@ const Header = () => {
         email: '',
         message: ""
     })
+    const [loading, setLoading] = useState(false)
 
     const menuItems = ["Home", "About", "Projects", "Skills", "Languages"];
 
@@ -41,9 +46,32 @@ const Header = () => {
 
     }, [formOpen])
 
-    const formSubmitHandler = (e) => {
+    const formSubmitHandler = useCallback(async (e) => {
         e.preventDefault()
-    }
+
+        try {
+            setLoading(true)
+
+            const { data } = await axios.post(backendUrl + "/api/sendMail", formData)
+
+            if (data.success) {
+                toast.success(data.message)
+                setFormData({ name: "", email: "", message: "" })
+                setFormOpen(false)
+            } else {
+                toast.error(data.message)
+            }
+
+        } catch (error) {
+            console.log(error.message);
+            const errorMessage = error.response?.data?.message || error.message;
+            toast.error(errorMessage)
+        }
+        finally {
+            setLoading(false)
+        }
+
+    }, [formData, backendUrl])
 
     useEffect(() => {
 
@@ -256,7 +284,13 @@ const Header = () => {
 
                             </div>
 
-                            <MainBtn type="submit" text="Send Message" className="w-full" />
+                            <MainBtn
+                                type="submit"
+                                text={loading ? "Sending..." : "Send Message"}
+                                disabled={loading}
+                                className="w-full"
+                            />
+
                         </form>
                     </motion.div>
                 </div>

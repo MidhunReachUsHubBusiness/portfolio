@@ -35,8 +35,8 @@ app.post("/api/sendMail", async (req, res) => {
     const { name, email, message } = req.body
 
     try {
-
-        if (!name) {
+        const trimName = name.trim()
+        if (!trimName) {
             return res.status(400).json({ success: false, message: "You must enter your name" })
         }
 
@@ -52,7 +52,8 @@ app.post("/api/sendMail", async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid Email syntax" })
         }
 
-        if (!message) {
+        const trimMessage = message.trim()
+        if (!trimMessage) {
             return res.status(400).json({ success: false, message: "You have to enter your message" })
         }
 
@@ -64,11 +65,11 @@ app.post("/api/sendMail", async (req, res) => {
             html: `
                 <div style="font-family: sans-serif; padding: 20px; border-radius: 10px; background-color: #f9f9f9;">
                     <h2>New Message from your Portfolio!</h2>
-                    <p><strong>Name:</strong> ${name}</p>
+                    <p><strong>Name:</strong> ${trimName}</p>
                     <p><strong>Email:</strong> ${email}</p>
                     <hr />
                     <p><strong>Message:</strong></p>
-                    <p style="white-space: pre-wrap;">${message}</p>
+                    <p style="white-space: pre-wrap;">${trimMessage}</p>
                 </div>
             `
         })
