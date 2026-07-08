@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import Theme from './config/Theme'
 import Header from './components/Header'
-import HeroComp from './components/HeroComp'
 import { Toaster } from 'react-hot-toast'
 import CustomCursor from './config/CustomCursor'
 import About from './pages/About'
@@ -9,6 +8,7 @@ import Projects from './pages/Projects'
 import gsap from 'gsap'
 import ScrollTrigger from 'gsap/ScrollTrigger'
 import Skills from './pages/Skills'
+import ProfileComp from './components/ProfileComp'
 
 const App = () => {
 
@@ -35,9 +35,7 @@ const App = () => {
 
       <Header />
 
-      <HeroComp />
-
-      <About />
+      <ProfileComp />
 
       <Projects />
 

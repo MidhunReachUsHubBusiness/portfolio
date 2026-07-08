@@ -47,7 +47,7 @@ const HeroComp = () => {
             <div className='fixed top-0 left-0 w-full h-20 bg-linear-to-b from-black/50 to-transparent backdrop-blur-sm z-40' />
 
             <div id='home'
-                className='relative min-h-screen h-fit  flex xl:flex-row 
+                className='relative min-h-screen h-fit  flex xl:flex-row gap-10
                  flex-col-reverse items-center justify-between lg:px-24 px-10 overflow-hidden'>
 
                 {/* Left Side Content */}
@@ -78,12 +78,6 @@ const HeroComp = () => {
                     </motion.h1>
 
                 </div>
-
-                {/* Right Side (If you plan to add an image/avatar later, it will sit neatly here on XL screens) */}
-                {/* <div className="w-full xl:w-1/2 flex justify-center mt-10 xl:mt-0"> 
-                       <img src="..." />
-                    </div> 
-                */}
 
             </div>
         </>

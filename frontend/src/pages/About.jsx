@@ -47,7 +47,7 @@ const About = () => {
         >
             <div className="flex flex-col justify-center items-center h-full px-6 sm:px-10 mx-auto">
 
-                <h1 className="about-title text-4xl md:text-6xl font-bold mb-10 sm:mb-16 text-center opacity-0">
+                <h1 className="about-title text-4xl md:text-6xl font-bold mb-10 sm:mb-16 text-center opacity-0 z-11">
                     About Me
                 </h1>
 

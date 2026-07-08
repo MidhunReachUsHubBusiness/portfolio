@@ -1,0 +1,49 @@
+import { useRef } from 'react'
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import HeroComp from './HeroComp'
+import About from '../pages/About'
+
+const ProfileComp = () => {
+
+    const mainRef = useRef(null);
+    const profileRef = useRef(null);
+
+    useGSAP(() => {
+        gsap.to(profileRef.current, {
+            y: "115vh",
+            x: "10px",
+            ease: "none",
+            scrollTrigger: {
+                trigger: mainRef.current,
+                start: "top top",
+                end: "+=100%",
+                scrub: 1,
+            }
+        });
+    }, { scope: mainRef });
+
+    return (
+        <div ref={mainRef} className="relative w-full text-white">
+
+            <div
+                ref={profileRef}
+                className="absolute top-[30vh] sm:top-[20vh] sm:left-55 md:left-70 lg:left-auto lg:right-50 xl:right-[8vw] 
+                    z-10 w-84 h-84 md:h-90 md:w-90 rounded-full overflow-hidden shadow-2xl"
+            >
+                <img
+                    src="./profile-photo.jpeg"
+                    alt="Midhun M"
+                    className="w-full h-full object-cover"
+                />
+            </div>
+
+            {/* other sessions */}
+            <HeroComp />
+            <About />
+        </div>
+    )
+}
+
+export default ProfileComp
