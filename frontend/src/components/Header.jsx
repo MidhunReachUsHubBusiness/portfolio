@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { IoMenu, IoCloseSharp } from "react-icons/io5";
-import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { motion } from 'framer-motion'
 import { MainBtn } from '../config/Button';
 import { toast } from "react-hot-toast"
@@ -125,7 +125,6 @@ const Header = () => {
             <div className='md:flex hidden items-center space-x-4'>
                 <SocialIcons icon={<FaGithub size={25} />} delay={1.3} href="https://github.com/MidhunSreekkuttan" />
                 <SocialIcons icon={<FaLinkedin size={25} />} delay={1.5} href="http://www.linkedin.com/in/midhun-m-09578a38a" />
-                <SocialIcons icon={<FaInstagram size={25} />} delay={1.7} href="https://www.instagram.com/midhun_sreekkuttan?igsh=NGJuaXJwNGtzdDJu" />
 
                 {/* contact me btn */}
                 <motion.button
@@ -184,11 +183,6 @@ const Header = () => {
                             <FaLinkedin size={25} />
                         </a>
 
-                        <a
-                            target='_blank'
-                            href="https://www.instagram.com/midhun_sreekkuttan?igsh=NGJuaXJwNGtzdDJu">
-                            <FaInstagram size={25} />
-                        </a>
                     </div>
 
                     <MainBtn onClick={() => {
