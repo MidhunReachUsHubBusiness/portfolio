@@ -1,20 +1,30 @@
+import React from 'react';
 import { motion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-const HeroComp = () => {
+const ROLES = [
+    "Web Developer",
+    "MERN Stack Dev",
+    "Django Dev",
+    "Full-Stack Dev"
+]
+
+// 1. Isolate the cursor and wrap it in React.memo
+const BlinkingCursor = React.memo(() => {
+    return (
+        <motion.span
+            animate={{ opacity: [1, 0, 1] }}
+            transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+            className="inline-block w-[3px] sm:w-[4px] h-[1em] bg-blue-500 ml-1 rounded-full"
+        />
+    );
+});
+
+const TypewriterText = () => {
 
     const [text, setText] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
     const [loopNum, setLoopNum] = useState(0);
-
-    const ROLES = useMemo(() => (
-        [
-            "Web Developer",
-            "MERN Stack Dev",
-            "Django Dev",
-            "Full-Stack Dev"
-        ]
-    ), [])
 
     useEffect(() => {
         let timer;
@@ -42,6 +52,11 @@ const HeroComp = () => {
 
     }, [text, isDeleting, loopNum]);
 
+    return <>{text}</>
+
+}
+
+const HeroComp = () => {
     return (
         <>
             <div className='fixed top-0 left-0 w-full h-20 bg-linear-to-b from-black/50 to-transparent backdrop-blur-sm z-40' />
@@ -68,12 +83,8 @@ const HeroComp = () => {
                         Hi... I am Midhun M <br /> I am a <br className="block sm:hidden" />
 
                         <span className='text-blue-500 inline-flex items-center min-w-[220px] sm:min-w-[300px] md:min-w-[350px]'>
-                            {text}
-                            <motion.span
-                                animate={{ opacity: [1, 0, 1] }}
-                                transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-                                className="inline-block w-[3px] sm:w-[4px] h-[1em] bg-blue-500 ml-1 rounded-full"
-                            />
+                            <TypewriterText />
+                            <BlinkingCursor />
                         </span>
                     </motion.h1>
 
@@ -84,4 +95,4 @@ const HeroComp = () => {
     )
 }
 
-export default HeroComp
+export default React.memo(HeroComp)
