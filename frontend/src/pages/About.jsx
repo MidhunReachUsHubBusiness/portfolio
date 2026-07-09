@@ -43,7 +43,7 @@ const About = () => {
         <section
             ref={sectionRef}
             id="about"
-            className="min-h-screen relative bg-linear-to-b from-black to-[#9a74cf50] py-20 overflow-hidden"
+            className="md:min-h-screen relative bg-linear-to-b from-black to-[#9a74cf50] py-20 overflow-hidden"
         >
             <div className="flex flex-col justify-center items-center h-full px-6 sm:px-10 mx-auto">
 
@@ -55,8 +55,8 @@ const About = () => {
                      lg:px-24 w-full max-w-7xl">
 
                     {/* Left Side */}
-                    <div className="z-30 w-full flex flex-col justify-center">
-                        <h1 className="about-text sm:text-5xl md:text-7xl lg:text-8xl font-bold z-60 mb-6 opacity-0
+                    <div className="z-30 w-full flex flex-col justify-center items-center md:items-start">
+                        <h1 className="about-text text-6xl md:text-7xl lg:text-8xl font-bold z-60 mb-6 opacity-0
                            text-slate-300 leading-tight">
                             Buildin<span className="text-blue-400">g</span> <span className="text-blue-400">Fast</span>
                             <br /> Reliab<span className="text-blue-400">le</span> result
@@ -64,7 +64,7 @@ const About = () => {
 
                         {/* 2. Fixed responsiveness: Removed vw, added w-full, adjusted text sizes and alignment */}
                         <p className="about-text text-base sm:text-lg md:text-xl lg:text-2xl text-slate-300 w-full lg:max-w-3xl 
-                            text-left md:text-justify opacity-0 leading-relaxed max-w-lg">
+                            text-left md:text-justify opacity-0 leading-relaxed max-w-2xl">
                             I am a versatile Full-Stack Developer specializing in building robust, scalable web applications
                             using React.js and Python (Django). With a strong eye for responsive, modern design utilizing
                             Tailwind CSS and deep expertise in architecting and consuming REST APIs, I create seamless
