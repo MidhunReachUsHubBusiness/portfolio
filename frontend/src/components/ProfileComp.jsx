@@ -27,8 +27,8 @@ const ProfileComp = () => {
                         x: 0
                     },
                     {
-                        y: "115vh",
-                        x: "10px",
+                        y: "112vh",
+                        x: "20px",
                         ease: "none",
                         scrollTrigger: {
                             trigger: mainRef.current,
@@ -77,10 +77,10 @@ const ProfileComp = () => {
                 }}
                 ref={profileRef}
                 className="absolute top-[30vh] sm:top-[20vh] sm:left-55 md:left-70 lg:left-auto lg:right-50 xl:right-[8vw] 
-                    z-10 w-84 h-84 md:h-90 md:w-90 rounded-full overflow-hidden shadow-2xl"
+                    z-10 w-84 h-84 md:h-[55vh] md:w-[25vw] rounded-full overflow-hidden shadow-2xl"
             >
                 <img
-                    src="./profile-photo.jpeg"
+                    src="./profile-photo2.png"
                     alt="Midhun M"
                     className="w-full h-full object-cover"
                 />
