@@ -169,7 +169,7 @@ const Projects = () => {
             </div>
 
             {/* Project slider */}
-            <div ref={projectRef} className="mt-8 lg:mt-18 sm:mr-10 max-w-dvh min-h-[70vh]">
+            <div ref={projectRef} className="mt-8 lg:mt-18 lg:block flex justify-center sm:mr-10 max-w-dvh min-h-[70vh]">
                 <div
                     ref={scrollRef}
                     className="slider flex flex-col lg:flex-row gap-5 lg:pl-[60vw]">
