@@ -62,11 +62,11 @@ const HeroComp = () => {
             <div className='fixed top-0 left-0 w-full h-20 bg-linear-to-b from-black/50 to-transparent backdrop-blur-sm z-40' />
 
             <div id='home'
-                className='relative min-h-screen h-fit  flex xl:flex-row gap-10
+                className='relative max-h-screen lg:h-screen h-[80vh] flex xl:flex-row gap-10
                  flex-col-reverse items-center justify-between lg:px-24 px-10 overflow-hidden'>
 
                 {/* Left Side Content */}
-                <div className='z-30 w-full max-w-4xl flex flex-col justify-center'>
+                <div className='z-30 w-full relative lg:bottom-0 max-w-4xl flex flex-col justify-center'>
 
                     <motion.h1
                         initial={{ opacity: 0, y: 80 }}
