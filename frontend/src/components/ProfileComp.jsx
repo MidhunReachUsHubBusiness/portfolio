@@ -39,25 +39,6 @@ const ProfileComp = () => {
                     });
             }
 
-            // if (isMobile) {
-            //     gsap.fromTo(profileRef.current,
-            //         {
-            //             x: 0
-            //         },
-            //         {
-            //             y: "100vh",
-            //             x: "25vw",
-            //             ease: "none",
-            //             scale: 0.7,
-            //             scrollTrigger: {
-            //                 trigger: mainRef.current,
-            //                 start: "top top",
-            //                 end: "+=100%",
-            //                 scrub: 1,
-            //             }
-            //         });
-            // }
-
         })
 
     }, { scope: mainRef });
@@ -76,7 +57,7 @@ const ProfileComp = () => {
                     duration: 1.5
                 }}
                 ref={profileRef}
-                className="absolute top-[30vh] sm:top-[20vh] sm:left-60 md:left-85 lg:left-auto lg:right-50 xl:right-[8vw] 
+                className="absolute lg:top-[23vh] top-[15vh] left-10 md:left-85 lg:left-auto lg:right-50 xl:right-[8vw] 
                     z-10 w-84 h-84 md:h-[55vh] md:w-[38vw] lg:w-[25vw] rounded-full overflow-hidden shadow-2xl"
             >
                 <img
