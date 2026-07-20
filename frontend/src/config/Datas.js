@@ -1,6 +1,7 @@
 import EventManagement from "/event-management.png"
 import ChatApp from '/chat-app.png'
 import DiscordBot from "/discord-bot.png"
+import TaskFlow from '/task-flow.png'
 import { FaHtml5, FaCss3Alt, FaReact, FaBootstrap } from "react-icons/fa";
 import { SiDjango, SiJavascript, SiJquery, SiPython, SiTailwindcss } from "react-icons/si";
 
@@ -19,6 +20,11 @@ export const projects = [
         name: "Discord Bot",
         img: `${DiscordBot}`,
         link: "https://github.com/MidhunSreekkuttan/Discord-Bot"
+    },
+    {
+        name: "Task Flow",
+        img: `${TaskFlow}`,
+        link: "https://to-do-app-frontend-chi-ashen.vercel.app"
     }
 ]
 
