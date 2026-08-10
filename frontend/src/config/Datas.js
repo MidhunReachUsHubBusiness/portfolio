@@ -14,7 +14,7 @@ export const projects = [
     {
         name: "Chat App",
         img: `${ChatApp}`,
-        link: "https://chat-app-frontend-beta-liart.vercel.app"
+        link: "https://real-time-chat-app-7sa0.onrender.com"
     },
     {
         name: "Discord Bot",
