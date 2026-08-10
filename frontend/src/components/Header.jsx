@@ -8,7 +8,7 @@ import axios from 'axios'
 
 const Header = () => {
 
-    const backendUrl = import.meta.env.VITE_BACKEND_URL
+    const backendUrl = VITE_ENV === 'development' ? import.meta.env.VITE_BACKEND_URL : "/"
 
     const [menuBar, setMenuBar] = useState(false);
     const [formOpen, setFormOpen] = useState(false)
