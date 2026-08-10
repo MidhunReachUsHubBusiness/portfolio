@@ -61,7 +61,7 @@ const ProfileComp = () => {
                     z-10 w-84 h-84 md:h-[55vh] md:w-[38vw] lg:w-[25vw] rounded-full overflow-hidden shadow-2xl"
             >
                 <img
-                    src="./profile-photo2.png"
+                    src="./profile-pic.png"
                     alt="Midhun M"
                     className="w-full h-full object-cover"
                 />
