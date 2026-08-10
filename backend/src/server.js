@@ -4,12 +4,15 @@ import dotenv from 'dotenv/config'
 import cors from 'cors'
 import nodeMailer from 'nodemailer'
 import validator from 'validator'
+import path from 'path'
 
 dns.setServers(["1.1.1.1", "8.8.8.8"])
 
 const app = express()
 
 const PORT = process.env.PORT || 3000
+
+const __dirname = path.resolve()
 
 //midleware
 app.use(express.json())
@@ -82,6 +85,16 @@ app.post("/api/sendMail", async (req, res) => {
     }
 
 })
+
+if (process.env.NODE_ENV === "production") {
+
+    app.use(express.static(path.join(__dirname, "../frontend/dist")))
+
+    app.get(/.*/, (_, res) => {
+        res.sendFile(path.join(__dirname, '../frontend/dist/index.html'))
+    })
+
+}
 
 app.listen(PORT, () => {
     console.log(`Server is running on: http://localhost:${PORT}`);
