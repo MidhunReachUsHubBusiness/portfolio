@@ -24,7 +24,7 @@ export const projects = [
     {
         name: "Task Flow",
         img: `${TaskFlow}`,
-        link: "https://to-do-app-frontend-chi-ashen.vercel.app"
+        link: "https://to-do-app-iota-lilac.vercel.app"
     }
 ]
 
