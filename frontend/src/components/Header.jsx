@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { IoMenu, IoCloseSharp } from "react-icons/io5";
+import { IoMenu, IoCloseSharp, IoCloudDownloadOutline } from "react-icons/io5";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { motion } from 'framer-motion'
 import { MainBtn } from '../config/Button';
 import { toast } from "react-hot-toast"
 import axios from 'axios'
+import MyResume from '../assets/Midhun-Resume.pdf'
 
 const Header = () => {
 
@@ -124,7 +125,8 @@ const Header = () => {
             {/* social icons */}
             <div className='md:flex hidden items-center space-x-4'>
                 <SocialIcons icon={<FaGithub size={25} />} delay={1.3} href="https://github.com/MidhunSreekkuttan" />
-                <SocialIcons icon={<FaLinkedin size={25} />} delay={1.5} href="http://www.linkedin.com/in/midhun-m-09578a38a" />
+                <SocialIcons icon={<FaLinkedin size={25} />} delay={1.6} href="http://www.linkedin.com/in/midhun-m-09578a38a" />
+                <SocialIcons icon={<IoCloudDownloadOutline size={25} />} delay={1.9} href={MyResume} download="Midhun_Resume.pdf" />
 
                 {/* contact me btn */}
                 <motion.button
@@ -171,6 +173,13 @@ const Header = () => {
 
                 <div className='pt-4 p-5 border-t border-slate-600'>
                     <div className='flex justify-center space-x-5'>
+
+                        <a href={MyResume}
+                            download="Midhun_Resume.pdf"
+                        >
+                            <IoCloudDownloadOutline size={25} />
+                        </a>
+
                         <a
                             target='_blank'
                             href="https://github.com/MidhunSreekkuttan">
@@ -294,14 +303,16 @@ const Header = () => {
     );
 }
 
-function SocialIcons({ icon, href, delay }) {
+function SocialIcons({ icon, href, delay, download }) {
     return (
         <motion.a
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: delay, duration: 0.8 }}
             target='_blank' // Opens the link in a new tab
-            href={href}>
+            href={href}
+            download={download}
+        >
             {icon}
         </motion.a>
     )
