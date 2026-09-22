@@ -1,8 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import App from './App'
 
-const render = () => {
+export function render() {
     return renderToString(<App />)
 }
-
-export default render

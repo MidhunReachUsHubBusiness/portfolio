@@ -6,6 +6,7 @@ import nodeMailer from "nodemailer"
 import validator from "validator"
 import path from "path"
 import fs from "fs"
+import { pathToFileURL, fileURLToPath } from "url"
 
 dns.setServers(["1.1.1.1", "8.8.8.8"])
 
@@ -13,8 +14,13 @@ const app = express()
 
 const PORT = process.env.PORT || 3000
 
-const frontendDist = path.resolve("frontend/dist/client")
-const ssrDist = path.resolve("frontend/dist/server")
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+const projectRoot = path.resolve(__dirname, "../..")
+
+const frontendDist = path.join(projectRoot, "frontend/dist/client")
+const ssrDist = path.join(projectRoot, "frontend/dist/server")
 
 // Middleware
 app.use(express.json())
@@ -150,7 +156,7 @@ app.post("/api/sendMail", async (req, res) => {
 
 // --------------------------------------------------
 // React SSR
-app.get(/^(?!\/api(?:\/|$)).*/, async (req, res) => {
+app.get(/^(?!\/api(?:\/|$)).*/, async (_, res) => {
 
     try {
 
@@ -164,13 +170,14 @@ app.get(/^(?!\/api(?:\/|$)).*/, async (req, res) => {
             "utf-8"
         )
 
-        // Load the Vite SSR bundle
-        const { render } = await import(
-            path.join(
-                ssrDist,
-                "entry-server.js"
-            )
-        )
+        // Convert Windows filesystem path
+        // to a file:// URL for ESM import
+        const ssrEntry = pathToFileURL(
+            path.join(ssrDist, "entry-server.js")
+        ).href
+
+        // Load SSR bundle
+        const { render } = await import(ssrEntry)
 
         // Render React on the server
         const appHtml = render()
@@ -198,16 +205,9 @@ app.get(/^(?!\/api(?:\/|$)).*/, async (req, res) => {
 )
 
 // --------------------------------------------------
-// Development
-if (process.env.NODE_ENV === "development") {
+app.listen(PORT, () => {
+    console.log(`Server is running on: http://localhost:${PORT}`)
 
-    app.listen(PORT, () => {
-
-        console.log(
-            `Server is running on: http://localhost:${PORT}`
-        )
-
-    })
-}
+})
 
 export default app
