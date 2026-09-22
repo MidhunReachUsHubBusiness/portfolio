@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { gsap } from "gsap"
+import { useGSAP } from "@gsap/react"
 
 const CustomCursor = () => {
 
@@ -7,13 +8,7 @@ const CustomCursor = () => {
     const cursorRef = useRef(null)
     const cursorBorderRef = useRef(null)
 
-    const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches
-
-    if (isMobile) {
-        return null
-    }
-
-    useEffect(() => {
+    useGSAP(() => {
 
         // Get the cursor Dom element
         const cursor = cursorRef.current
@@ -39,7 +34,7 @@ const CustomCursor = () => {
             duration: 0.5, ease: "power3.out"
         })
 
-        // mouse move handler
+        // mouse move lisener
         const handleMoveMove = (e) => {
             xTo(e.clientX)
             yTo(e.clientY)
@@ -47,42 +42,35 @@ const CustomCursor = () => {
             yBorder(e.clientY)
         }
 
-        // mouse move lisener
-        window.addEventListener("mousemove", handleMoveMove)
-
-        // click animation
-        document.addEventListener("mousedown", () => {
+        // mouse down lisener
+        const handleMouseDown = () => {
             gsap.to([cursor, cursorBorder], {
                 scale: 0.8,
                 duration: 0.2
             })
-        })
+        }
 
-        document.addEventListener("mouseup", () => {
+        // mouse up lisener
+        const handleMouseUp = () => {
             gsap.to([cursor, cursorBorder], {
                 scale: 1,
                 duration: 0.2
-            })
-        })
-
-        return () => {
-            window.removeEventListener("mousemove", handleMoveMove)
-            
-            document.removeEventListener("mousedown", () => {
-                gsap.to([cursor, cursorBorder], {
-                    scale: 0.8,
-                    duration: 0.2
-                })
             })
         }
-        document.removeEventListener("mouseup", () => {
-            gsap.to([cursor, cursorBorder], {
-                scale: 1,
-                duration: 0.2
-            })
-        })
 
-    }, [])
+        // Add Event listeners
+        window.addEventListener("mousemove", handleMoveMove)
+        window.addEventListener("mousedown", handleMouseDown)
+        window.addEventListener("mouseup", handleMouseUp)
+
+        // cleanup
+        return () => {
+            window.removeEventListener("mousemove", handleMoveMove)
+            window.removeEventListener("mousedown", handleMouseDown)
+            window.removeEventListener("mouseup", handleMouseUp)
+        }
+
+    });
 
     return (
         <>
@@ -90,12 +78,12 @@ const CustomCursor = () => {
             {/* Main Cursor dot */}
             <div
                 ref={cursorRef}
-                className="fixed top-0 left-0 w-[20px] h-[20px] bg-yellow-300 rounded-full pointer-events-none z-[999] mix-blend-difference"
+                className="hidden md:block fixed top-0 left-0 w-[20px] h-[20px] bg-yellow-300 rounded-full pointer-events-none z-[999] mix-blend-difference"
             />
 
             <div
                 ref={cursorBorderRef}
-                className="fixed top-0 left-0 w-[40px] h-[40px] border border-yellow-300 rounded-full z-[999] pointer-events-none mix-blend-difference opacity-50"
+                className="hidden md:block fixed top-0 left-0 w-[40px] h-[40px] border border-yellow-300 rounded-full z-[999] pointer-events-none mix-blend-difference opacity-50"
             />
         </>
     )
