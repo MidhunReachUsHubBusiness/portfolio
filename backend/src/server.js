@@ -156,52 +156,70 @@ app.post("/api/sendMail", async (req, res) => {
 
 // --------------------------------------------------
 // React SSR
-app.get(/^(?!\/api(?:\/|$)).*/, async (_, res) => {
+app.get(
+    /^(?!\/api(?:\/|$)).*/,
+    async (_, res) => {
 
-    try {
+        try {
 
-        const templatePath = path.join(
-            frontendDist,
-            "index.html"
-        )
+            const templatePath = path.join(
+                frontendDist,
+                "index.html"
+            )
 
-        const template = fs.readFileSync(
-            templatePath,
-            "utf-8"
-        )
+            console.log("SSR DEBUG:", {
+                cwd: process.cwd(),
+                __dirname,
+                projectRoot,
+                frontendDist,
+                ssrDist,
 
-        // Convert Windows filesystem path
-        // to a file:// URL for ESM import
-        const ssrEntry = pathToFileURL(
-            path.join(ssrDist, "entry-server.js")
-        ).href
+                indexExists: fs.existsSync(
+                    path.join(frontendDist, "index.html")
+                ),
 
-        // Load SSR bundle
-        const { render } = await import(ssrEntry)
+                ssrExists: fs.existsSync(
+                    path.join(ssrDist, "entry-server.js")
+                )
+            })
 
-        // Render React on the server
-        const appHtml = render()
+            const template = fs.readFileSync(
+                templatePath,
+                "utf-8"
+            )
 
-        // Inject React HTML into #root
-        const html = template.replace(
-            '<div id="root"></div>',
-            `<div id="root">${appHtml}</div>`
-        )
+            // Convert Windows filesystem path
+            // to a file:// URL for ESM import
+            const ssrEntry = pathToFileURL(
+                path.join(ssrDist, "entry-server.js")
+            ).href
 
-        return res
-            .status(200)
-            .set("Content-Type", "text/html")
-            .send(html)
+            // Load SSR bundle
+            const { render } = await import(ssrEntry)
 
-    } catch (error) {
+            // Render React on the server
+            const appHtml = render()
 
-        console.error("SSR Error:", error)
+            // Inject React HTML into #root
+            const html = template.replace(
+                '<div id="root"></div>',
+                `<div id="root">${appHtml}</div>`
+            )
 
-        return res.status(500).send(
-            "Server error while rendering the application."
-        )
+            return res
+                .status(200)
+                .set("Content-Type", "text/html")
+                .send(html)
+
+        } catch (error) {
+
+            console.error("SSR Error:", error)
+
+            return res.status(500).status(500)
+                .type("text")
+                .send(error.stack)
+        }
     }
-}
 )
 
 // --------------------------------------------------
