@@ -115,7 +115,7 @@ const Header = () => {
                         }}
                         key={index}
                         className='text-base tracking-wider transition-colors duration-200 text-gray-300 hover:text-white z-50'
-                        href={`#${item.toLowerCase()}`}
+                        href={`/#${item.toLowerCase()}`}
                     >
                         <h1 className='text-lg'>{item}</h1>
                     </motion.a>
