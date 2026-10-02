@@ -1,30 +1,220 @@
-import EventManagement from "/event-management.png"
-import ChatApp from '/chat-app.png'
-import DiscordBot from "/discord-bot.png"
-import TaskFlow from '/task-flow.png'
+import EventManagement from "../assets/event-management.png"
+import ChatApp from '../assets/chat-app.png'
+import DiscordBot from "../assets/discord-bot.png"
+import TaskFlow from '../assets/task-flow.png'
 import { FaHtml5, FaCss3Alt, FaReact, FaBootstrap } from "react-icons/fa";
 import { SiDjango, SiJavascript, SiJquery, SiPython, SiTailwindcss } from "react-icons/si";
 
 export const projects = [
     {
+        id: 1,
         name: "Event Management System",
+        project_type: "Full Stack Project",
+        description: "The Event Management Web Application is a modern, full-stack, multi-tenant digital platform built to streamline the entire lifecycle of event planning, booking, and management. Designed for seamless interaction between everyday users, event planning companies, administrative staff, and internal workers, the platform provides a centralized ecosystem where memorable moments are conceptualized, booked, and executed effortlessly. The application integrates secure online payments, automated email notifications, detailed analytics dashboards, and robust role-based verification workflows.",
+        project_duration: "3 Months",
+        team_size: "Due Project",
+        status: "Completed",
         img: `${EventManagement}`,
-        link: "https://github.com/MidhunSreekkuttan/Event-Management"
+        project_overview: "The Event Management Web Application (Adhithi / EventFlow) is a full-stack platform built with React, Node.js, Express, and MongoDB that simplifies the entire event planning and booking lifecycle. By connecting clients, event companies, staff, and administrators into a unified ecosystem, the platform streamlines operations from initial enquiry to final execution. The application operates across four dedicated portals. The User Portal enables clients to discover categorized events, submit enquiries, securely pay via Razorpay or COD, and track booking history with digital receipts. The Event Management Panel allows event organizers to register their companies, undergo admin verification, and manage their service portfolios and bookings. Additionally, the Staff Dashboard empowers team members to review client enquiries, manage statuses, and suggest event options based on budget. Finally, the Admin Panel serves as the central command center for overseeing platform growth, reviewing corporate verification files, monitoring multi-portal user lists, and analyzing revenue through interactive charts.",
+        key_features: [
+            "User authentication & role-based access (Users, Event Managers, Staff, Admin)",
+            "Create, view, update, and manage events across categories and locations",
+            "Event booking and enquiry management with flexible payment options (Razorpay & COD)",
+            "Automated email notifications for user sign-ups, OTP verification, booking confirmations, and digital receipts",
+            "Admin and Event Manager dashboards for monitoring revenue statistics, managing users, reviewing verification documents, and tracking analytics",
+            "Staff dashboard to handle client enquiries and suggest budget-friendly events"
+        ],
+        techStack: [
+            { title: "React JS", description: "Frontend" },
+            { title: "Node JS", description: "Backend" },
+            { title: "Express JS", description: "backend Framework" },
+            { title: "MongoDB", description: "Database" },
+            { title: "Tailwind CSS", description: "Styling" },
+            { title: "Stripe", description: "Payment Gateway" },
+            { title: "Nodemailer", description: "Email Service" },
+            { title: "JWT", description: "Authentication" },
+        ],
+        project_timeline: [
+            {
+                title: "Planing & Research",
+                time: "1 Weak",
+                description: "Understand requirements, plan features, set up the development environment."
+            },
+            {
+                title: "Frontend Development",
+                time: "2 Weak",
+                description: "Built the Ul with React.js and Tailwind CSS, implemented responsive design."
+            },
+            {
+                title: "Backend Development",
+                time: "2 Weak",
+                description: "Created APIs with Node.js & Express, connected MongoDB, implemented authentication."
+            },
+            {
+                title: "Integration & Testing",
+                time: "1 Weak",
+                description: "Integrated frontend and backend, tested features fixed bugs, deployed to production."
+            }
+        ],
+        link: "",
+        code_link: "https://github.com/MidhunSreekkuttan/Event-Management"
     },
     {
+        id: 2,
         name: "Chat App",
+        project_type: "Full Stack Project",
+        description: "The MERN Chat Application is a modern, responsive, and feature-rich real-time communication platform designed to deliver a smooth and secure messaging experience. Built using MongoDB, Express.js, React, and Node.js, the application combines a sleek, dark-themed Tailwind CSS v4 interface with robust backend architecture. It features secure JWT-based authentication stored in HTTP-only cookies, OTP-driven email password recovery via Nodemailer, and seamless profile management with cloud image uploads handled by Multer and Cloudinary. Powered by Socket.io for live connectivity and TanStack React Query for efficient data caching, users can instantly exchange text and images, view live online statuses, and navigate effortlessly across both desktop and mobile devices.",
+        project_duration: "1 Weak",
+        team_size: "Solo Project",
+        status: "Completed",
         img: `${ChatApp}`,
-        link: "https://real-time-chat-app-7sa0.onrender.com"
+        project_overview: "The MERN Chat Application is structured as a full-stack real-time communication platform split into a modular client-server architecture. The backend, built with Node.js, Express, and MongoDB, handles secure RESTful endpoints for user registration, JWT authentication, profile customization, and message history storage. It integrates Socket.io for live bi-directional event emission, Multer and Cloudinary for media uploads, and Nodemailer for OTP-based account recovery. On the frontend, a Vite-powered React application utilizes TanStack React Query for efficient server state caching and background synchronization, while Tailwind CSS v4 drives a fully responsive, dark-themed user interface equipped with custom mobile layouts, toast alerts, and interactive loading states.",
+        key_features: [
+            "Secure User Authentication: Implements robust signup and login functionality using JSON Web Tokens (JWT) stored safely in HTTP-only cookies, secured via password hashing (Bcrypt) and custom validation middleware.",
+            "OTP-Based Password Recovery: Features an automated email verification workflow for resetting passwords using a 6-digit OTP generated by the backend and delivered via Nodemailer.",
+            "Real-Time Messaging & Presence: Powered by Socket.io to deliver instant, bi-directional messages and live online/offline user status tracking across connected clients.",
+            "Cloud Media & Profile Management: Enables users to upload and update profile pictures as well as share images directly in chats, handled securely through Multer memory storage and Cloudinary.",
+            "Optimized Server State Management: Utilizes TanStack React Query (React Query) for efficient API caching, automatic background data synchronization, and instant UI updates.",
+            "Responsive Dark-Themed UI: Built with Tailwind CSS v4 and Lucide React icons, featuring a modern dark-mode aesthetic, mobile-optimized layouts, keyboard navigation shortcuts, and custom toast notifications."
+        ],
+        techStack: [
+            { title: "React JS", description: "Frontend" },
+            { title: "Node JS", description: "Backend" },
+            { title: "Express JS", description: "backend Framework" },
+            { title: "MongoDB", description: "Database" },
+            { title: "Socket.io", description: "Real time communication" },
+            { title: "Tailwind CSS", description: "Styling" },
+            { title: "Nodemailer", description: "Email Service" },
+            { title: "JWT", description: "Authentication" },
+            { title: "Cloudinary", description: "cloud service combination for handling file uploads" },
+        ],
+        project_timeline: [
+            {
+                title: "Planing & Research",
+                time: "1 Day",
+                description: "Understand requirements, plan features, set up the development environment."
+            },
+            {
+                title: "Frontend Development",
+                time: "2 Days",
+                description: "Built the Ul with React.js and Tailwind CSS, implemented responsive design."
+            },
+            {
+                title: "Backend Development",
+                time: "2 Days",
+                description: "Created APIs with Node.js & Express, connected MongoDB, implemented authentication."
+            },
+            {
+                title: "Socket.IO Server Development",
+                time: "1 Days",
+                description: "Created Functions with Node.js & Socket.IO, Implemented Real time communication."
+            },
+            {
+                title: "Integration & Testing",
+                time: "1 Day",
+                description: "Integrated frontend and backend, tested features fixed bugs, deployed to production."
+            }
+        ],
+        link: "https://real-time-chat-app-7sa0.onrender.com",
+        code_link: "https://github.com/MidhunSreekkuttan/chat-app"
     },
     {
+        id: 3,
         name: "Discord Bot",
+        project_type: "Bot Project",
+        description: "Discord Moderation Bot is a feature-rich Discord bot built using Node.js, discord.js, and discord-player that combines robust server administration with seamless audio playback. Designed with modular slash commands, it empowers moderators with tools to /kick, /ban, /timeout, and /clear messages efficiently while offering utility commands like /userinfo and /serverinfo to keep server members informed. On the entertainment side, the bot features a comprehensive suite of music playback commands—such as /play, /pause, /skip, /queue, and custom playlist management via playlists.json—leveraging discord-player extractors and yt-dlp to ensure smooth, high-quality audio streaming from external sources.",
+        project_duration: "1 Day",
+        team_size: "Solo Project",
+        status: "Completed",
         img: `${DiscordBot}`,
-        link: "https://github.com/MidhunSreekkuttan/Discord-Bot"
+        project_overview: "This Discord moderation and music bot is a feature-rich, modular Node.js application built using discord.js and discord-player. Designed for comprehensive server management, it provides administrators and moderators with a full suite of administrative commands—including /kick, /ban, /unban, /timeout, and /clear—alongside useful utility tools like /userinfo and /serverinfo. Beyond moderation, the bot delivers an advanced music streaming experience, supporting high-quality audio playback via custom yt-dlp stream loading, queue control commands, and local playlist persistence using playlists.json. With clean architecture, robust slash command handling, and automated binary management, it offers a reliable, all-in-one solution for community engagement and server control.",
+        key_features: [
+            "Robust Moderation Suite: Includes slash commands like /kick, /ban, /unban, /timeout, and /clear to efficiently manage users, enforce rules, and prune channel messages with built-in permission checks.",
+            "Server Utility Tools: Offers /userinfo and /serverinfo commands to quickly display detailed information about server members, roles, creation dates, and server configurations.",
+            "Advanced Music Playback: Powered by discord-player and yt-dlp, allowing users to stream high-quality music and playlists via /play, /pause, /resume, /skip, /stop, /queue, and /nowplaying.",
+            "Custom Local Playlists: Features a /playlist command system (create, load, delete, list) that saves user playlists locally in playlists.json for easy retrieval and queue restoration.",
+            "Modular Slash Command Architecture: Cleanly organized codebase with separate directories for commands, utilities, and event handlers, making it easy to maintain and expand.",
+            "Automated Setup & Stream Loading: Includes auto-downloading of the yt-dlp binary, custom stream handlers (stream-loader.js) for reliable audio extraction, and robust error/reconnection handling."
+        ],
+        techStack: [
+            { title: "Node JS", description: "Backend" }
+        ],
+        project_timeline: [
+            {
+                title: "Planing & Research",
+                time: "1 Hour",
+                description: "Understand requirements, plan features, set up the development environment."
+            },
+            {
+                title: "Discord Library Setup",
+                time: "2 Hours",
+                description: "SetUp the Configurations"
+            },
+            {
+                title: "Music Framework",
+                time: "2 Hours",
+                description: "Created APIs with Node.js implemented Music fecility."
+            },
+            {
+                title: "Slash Commants",
+                time: "2 Hours",
+                description: "Integrated Slash commants with ths backend, tested features fixed bugs."
+            }
+        ],
+        link: "",
+        code_link: "https://github.com/MidhunSreekkuttan/Discord-Bot"
     },
     {
+        id: 4,
         name: "Task Flow",
+        project_type: "Full Stack Project",
+        description: "TaskFlow is a modern, full-stack task management application designed for seamless daily productivity and a polished user experience. Built on a robust MERN stack architecture, it pairs a responsive React 19 frontend—styled with Tailwind CSS v4 and powered by TanStack React Query for instantaneous, zero-latency UI updates—with a secure Express.js and MongoDB backend. The application features secure JWT-based authentication, a complete password recovery workflow via Nodemailer, and profile management with cloud image uploads through Cloudinary. With intuitive task categorization for Today and Upcoming schedules, mobile-first layouts, and smooth navigation, TaskFlow delivers a fast, reliable, and delightful tool for staying on top of your daily goals.",
+        project_duration: "3 Days",
+        team_size: "Solo Project",
+        status: "Completed",
         img: `${TaskFlow}`,
-        link: "https://to-do-app-iota-lilac.vercel.app"
+        project_overview: "TaskFlow is a modern, full-stack task management web application built to streamline daily productivity through a fast, responsive, and intuitive interface. Leveraging a robust MERN stack architecture, it pairs a React 19 and Tailwind CSS v4 frontend—enhanced with TanStack React Query for zero-latency optimistic updates—with a secure Express.js and MongoDB backend. The platform provides comprehensive user features, including secure JWT authentication, a complete password recovery system via Nodemailer, profile management with Cloudinary image integration, and clean task categorization for Today and Upcoming schedules.",
+        key_features: [
+            "Secure Authentication & Management: User registration and login protected by JSON Web Tokens (JWT) and bcrypt password hashing, accompanied by a complete Forgot/Reset Password workflow via Nodemailer.",
+            "Optimized Task Operations: Create, view, and delete tasks categorized intuitively between Today and Upcoming schedules.",
+            "Zero-Latency Optimistic UI: Instant status toggling and deletions powered by TanStack React Query, ensuring zero perceived lag for the user.",
+            "Cloud Profile Integration: Seamless profile updates with custom bio, phone, and location fields, plus high-performance profile picture uploads integrated with Cloudinary and Multer.",
+            "Responsive Mobile-First UI: A sleek, adaptive interface built with Tailwind CSS v4 featuring mobile navigation drawers, quick-search filtering, and custom toast notifications."
+        ],
+        techStack: [
+            { title: "React JS", description: "Frontend" },
+            { title: "Node JS", description: "Backend" },
+            { title: "Express JS", description: "backend Framework" },
+            { title: "MongoDB", description: "Database" },
+            { title: "Tailwind CSS", description: "Styling" },
+            { title: "Nodemailer", description: "Email Service" },
+            { title: "JWT", description: "Authentication" },
+            { title: "Cloudinary", description: "cloud service combination for handling file uploads" },
+        ],
+        project_timeline: [
+            {
+                title: "Planing & Research",
+                time: "1 Hour",
+                description: "Understand requirements, plan features, set up the development environment."
+            },
+            {
+                title: "Frontend Development",
+                time: "5 Hours",
+                description: "Built the Ul with React.js and Tailwind CSS, implemented responsive design."
+            },
+            {
+                title: "Backend Development",
+                time: "1 Days",
+                description: "Created APIs with Node.js & Express, connected MongoDB, implemented authentication."
+            },
+            {
+                title: "Optimistic UI Update",
+                time: "1 Day",
+                description: "Integrated Optimistic UI Update with ths Tanstack Query, tested features fixed bugs."
+            }
+        ],
+        link: "https://to-do-app-iota-lilac.vercel.app",
+        code_link: "https://github.com/MidhunSreekkuttan/To-Do-App"
     }
 ]
 
