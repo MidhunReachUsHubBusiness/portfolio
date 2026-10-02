@@ -158,7 +158,7 @@ app.post("/api/sendMail", async (req, res) => {
 // React SSR
 app.get(
     /^(?!\/api(?:\/|$)).*/,
-    async (_, res) => {
+    async (req, res) => {
 
         try {
 
@@ -198,7 +198,7 @@ app.get(
             const { render } = await import(ssrEntry)
 
             // Render React on the server
-            const appHtml = render()
+            const appHtml = render(req.originalUrl)
 
             // Inject React HTML into #root
             const html = template.replace(
