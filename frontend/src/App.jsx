@@ -12,7 +12,7 @@ import Skills from './pages/Skills'
 import ProfileComp from './components/ProfileComp'
 import Footer from './components/Footer'
 import Languages from './pages/Languages'
-const ProjectsDetails = lazy(() => import('./pages/ProjectsDetails'))
+import ProjectsDetails from './pages/ProjectsDetails'
 
 // Prevent GSAP from breaking Server-Side Rendering
 if (typeof window !== "undefined") {
@@ -57,11 +57,7 @@ const App = () => {
           </>
         } />
 
-        <Route path='/projects/:details' element={
-          <Suspense fallback={<div>Loading...</div>}>
-            <ProjectsDetails />
-          </Suspense>
-        } />
+        <Route path='/projects/:details' element={<ProjectsDetails />} />
 
       </Routes>
 
