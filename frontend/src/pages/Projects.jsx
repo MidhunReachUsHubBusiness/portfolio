@@ -1,6 +1,6 @@
+import { Link, NavLink } from 'react-router-dom'
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import ScrollTrigger from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/all";
 import { useRef } from "react";
 import { projects } from "../config/Datas";
@@ -187,18 +187,18 @@ const Projects = () => {
                                     </h1>
                                 </div>
 
-                                <a
-                                    href={item.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                <NavLink to={`/projects/${item.name}`}
                                     className="shrink-0"
                                 >
+
                                     <img
                                         src={item.img}
                                         alt={item.name}
                                         className="object-cover w-[70vw] lg:w-[40vw] rounded-2xl"
                                     />
-                                </a>
+
+                                </NavLink>
+
                             </div>
                         </div>
                     ))}
