@@ -2,14 +2,17 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5200 },
+  server: {
+    port: 5200,
+  },
   ssr: {
     noExternal: [
-      "gsap",
-      "@gsap/react"
-    ]
-  }
+      'react-router',
+      'react-router-dom',
+      'gsap',
+      '@gsap/react',
+    ],
+  },
 })
