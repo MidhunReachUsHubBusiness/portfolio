@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run build --prefix frontend",
+    "build": "npm run build && npm run build",
+    "build:client": "vite build --outDir dist/client",
+    "build:server": "vite build --outDir dist/server --ssr src/entry-server.jsx",
     "lint": "eslint .",
     "preview": "vite preview"
   },
