@@ -2,6 +2,7 @@ import EventManagement from "../assets/event-management.png"
 import ChatApp from '../assets/chat-app.png'
 import DiscordBot from "../assets/discord-bot.png"
 import TaskFlow from '../assets/task-flow.png'
+import Adhithi from '../assets/Adhithi-eventmanagement.png'
 import { FaHtml5, FaCss3Alt, FaReact, FaBootstrap } from "react-icons/fa";
 import { SiDjango, SiJavascript, SiJquery, SiPython, SiTailwindcss } from "react-icons/si";
 
@@ -215,7 +216,56 @@ export const projects = [
         ],
         link: "https://to-do-app-iota-lilac.vercel.app",
         code_link: "https://github.com/MidhunSreekkuttan/To-Do-App"
-    }
+    },
+    {
+        id: 5,
+        name: "Adhithi EventManagement",
+        project_type: "Frontend",
+        description: "Adhithi Catering & Events is a full-stack, server-side rendered web application designed to showcase premium catering and bespoke event management services across all 14 districts of Kerala. Built with a modern tech stack featuring Node.js, Express, React 19, Vite, and Tailwind CSS, the platform seamlessly blends traditional Kerala culinary heritage—such as royal 28-dish plantain leaf sadyas and Malabar banquets—with a high-touch digital experience. It includes interactive tools like an event planning cost calculator, a canonical sadya dish explorer, a digital menu card lightbox, multi-page routing for services, about, and contact workflows, and an instant WhatsApp concierge integration to streamline client bookings and proposals.",
+        project_duration: "3 Days",
+        team_size: "Solo Project",
+        status: "Completed",
+        img: `${Adhithi}`,
+        project_overview: "Adhithi Catering & Events is a server-side rendered (SSR) web application built for a premium catering and event management brand operating across all 14 districts of Kerala. The platform merges traditional Kerala culinary heritage (such as royal 28-dish plantain leaf sadyas and Malabar banquets) with a modern, high-touch digital concierge experience.",
+        key_features: [
+            "Monorepo Architecture: Uses npm workspaces (frontend and backend) to manage both client and server packages cohesively under a single repository (package.json).",
+            "Backend: Built with Node.js and Express.js, featuring custom server-side rendering (SSR) integration, security hardening (x-powered-by disabled), and an automated ping utility to keep cloud instances active (render.com).",
+            "Frontend: Developed using React 19 and React Router DOM v7, styled with utility classes via a custom-configured Tailwind CSS setup matching design tokens.",
+            "Build & Development Tooling: Powered by Vite (supporting both client bundling and SSR compilation via entry-server.jsx), with code linting managed by Oxlint.",
+            "Theme System: Fully reactive light/dark mode engine (ThemeProvider) utilizing useSyncExternalStore for seamless hydration matching between server and client without flicker."
+        ],
+        techStack: [
+            { title: "React JS", description: "Frontend" },
+            { title: "Node JS", description: "Backend" },
+            { title: "Express JS", description: "backend Framework" },
+            { title: "Tailwind CSS", description: "Styling" },
+        ],
+        project_timeline: [
+            {
+                title: "Planing & Research",
+                time: "1 Hour",
+                description: "Understand requirements, plan features, set up the development environment."
+            },
+            {
+                title: "Frontend Disign",
+                time: "5 Hours",
+                description: "Planing the Ul, implemented responsive design."
+            },
+            {
+                title: "Frontend Development",
+                time: "1 Days",
+                description: "Built the Ul with React.js and Tailwind CSS, implemented responsive design."
+            },
+            {
+                title: "Backend Development",
+                time: "1 Day",
+                description: "Built with Node.js and Express.js, featuring custom server-side rendering (SSR) integration, security hardening (x-powered-by disabled), and an automated ping utility to keep cloud instances active (render.com)."
+            }
+        ],
+        link: "https://adhithi-event-management.onrender.com",
+        code_link: ""
+    },
+
 ]
 
 export const skillsData = [
