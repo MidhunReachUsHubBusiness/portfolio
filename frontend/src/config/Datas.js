@@ -262,7 +262,7 @@ export const projects = [
                 description: "Built with Node.js and Express.js, featuring custom server-side rendering (SSR) integration, security hardening (x-powered-by disabled), and an automated ping utility to keep cloud instances active (render.com)."
             }
         ],
-        link: "https://adhithi-event-management.onrender.com",
+        link: "https://adhithi-eventmanagement.vercel.app",
         code_link: ""
     },
 
