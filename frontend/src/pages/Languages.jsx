@@ -59,7 +59,7 @@ const Languages = () => {
     return (
         <section
             ref={containerRef}
-            id="languages"
+            id="technologies"
             className="bg-black min-h-screen py-20 px-6 sm:px-10 lg:px-24 overflow-hidden flex flex-col justify-center"
         >
             {/* Section Header */}
@@ -68,7 +68,7 @@ const Languages = () => {
                     ref={headingRef}
                     className="text-4xl md:text-6xl lg:text-7xl font-bold text-white text-center"
                 >
-                    Languages
+                    Technologies
                 </h1>
                 <div
                     ref={headingLineRef}

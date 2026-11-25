@@ -20,7 +20,7 @@ const Header = () => {
     })
     const [loading, setLoading] = useState(false)
 
-    const menuItems = ["Home", "About", "Projects", "Skills", "Languages"];
+    const menuItems = ["Home", "About", "Projects", "Skills", "Technologies"];
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -204,7 +204,9 @@ const Header = () => {
 
             {/* contact form */}
             {formOpen &&
-                <div className='fixed flex justify-center items-center inset-0 bg-black/50 backdrop-blur-md z-50'>
+                <div className='fixed flex justify-center items-center inset-0 bg-black/50 backdrop-blur-md z-50'
+                    onClick={() => setFormOpen(false)}
+                >
 
                     <motion.div
                         initial={{ opacity: 0, scale: 0.8, y: 30 }}

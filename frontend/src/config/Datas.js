@@ -57,7 +57,7 @@ export const projects = [
                 description: "Integrated frontend and backend, tested features fixed bugs, deployed to production."
             }
         ],
-        link: "",
+        link: "https://event-management-one-mauve.vercel.app",
         code_link: "https://github.com/MidhunSreekkuttan/Event-Management"
     },
     {
