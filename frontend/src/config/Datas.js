@@ -3,6 +3,7 @@ import ChatApp from '../assets/chat-app.png'
 import DiscordBot from "../assets/discord-bot.png"
 import TaskFlow from '../assets/task-flow.png'
 import Adhithi from '../assets/Adhithi-eventmanagement.png'
+import QRCardStudio from '../assets/qr-card-studio.png'
 import { FaHtml5, FaCss3Alt, FaReact, FaBootstrap } from "react-icons/fa";
 import { SiDjango, SiJavascript, SiJquery, SiPython, SiTailwindcss } from "react-icons/si";
 
@@ -264,6 +265,52 @@ export const projects = [
         ],
         link: "https://adhithi-eventmanagement.vercel.app",
         code_link: ""
+    },
+    {
+        id: 6,
+        name: "QR Card Studio",
+        project_type: "Frontend",
+        description: "QR Card Studio is a modern, client-side web application built with React 19, Vite, and Tailwind CSS v4 for designing, previewing, and exporting customizable, print-ready QR code cards. Designed for creators, brands, and businesses, it provides real-time customization of dot-matrix patterns, outer and inner corner eye geometries, foreground color themes, custom uppercase card labels, and center logo cutouts. Powered by qr-code-styling with High (H) error correction and real-time character capacity validation, the studio ensures reliable scannability while supporting crisp 3x PNG, A4 PDF, and Square PDF exports completely in the browser without any backend dependency.",
+        project_duration: "2 Days",
+        team_size: "Solo Project",
+        status: "Completed",
+        img: `${QRCardStudio}`,
+        project_overview: "QR Card Studio is a zero-backend, browser-based QR design and export tool structured around a modular React 19 architecture. The application pairs a comprehensive customization control panel with a sticky, real-time card preview rendered internally at 3x resolution (840×840px) via qr-code-styling. Users can switch between four data module patterns, customize inner and outer eye shapes, select preset colors or enter custom hex values, and embed either preset monochrome Lucide icons or uploaded SVG/PNG/WebP logos with automatic canvas-based color tinting. For physical and digital distribution, html-to-image and jsPDF work together to capture high-density 3x PNGs as well as centered A4 and 150mm × 150mm Square print-ready PDFs directly on the client side.",
+        key_features: [
+            "Real-Time Live Preview: Instant visual updates for QR content, dot-matrix styles (Dots, Rounded, Classy, Square), and outer/inner corner eye geometries.",
+            "Custom Brand & Center Logo Cutouts: Supports built-in monochrome preset icons as well as custom SVG, PNG, JPG, and WebP uploads with automatic canvas color-tinting.",
+            "Fail-Safe Scannability & Capacity Validation: Enforces Error Correction Level H (30% recovery) alongside live input validation to prevent data overflow.",
+            "Multi-Format Print-Ready Exports: Generates 3x high-resolution PNGs via html-to-image and centered A4 or 150mm × 150mm Square PDFs via jsPDF.",
+            "Zero-Backend Privacy-First Architecture: Runs 100% client-side in the browser with no external servers, accounts, or paywalls."
+        ],
+        techStack: [
+            { title: "React JS", description: "Frontend" },
+            { title: "Tailwind CSS", description: "Styling" },
+        ],
+        project_timeline: [
+            {
+                title: "Planning & UI Architecture",
+                time: "2 Hours",
+                description: "Designed the split-screen customization studio, default color swatches, and modular component structure."
+            },
+            {
+                title: "QR Canvas & Logo Engine",
+                time: "5 Hours",
+                description: "Integrated qr-code-styling with ECC High (H), live capacity validation, and HTML5 Canvas logo rasterization/tinting."
+            },
+            {
+                title: "Customization Controls & Live Preview",
+                time: "4 Hours",
+                description: "Built interactive controls for dot/eye geometry, hex color validation, preset icons, and customizable card labels."
+            },
+            {
+                title: "3x PNG & PDF Export Pipeline",
+                time: "3 Hours",
+                description: "Implemented high-density PNG capture with html-to-image and centered A4/Square PDF generation using jsPDF."
+            }
+        ],
+        link: "https://qr-code-generator-orpin-eight.vercel.app",
+        code_link: "https://github.com/MidhunSreekkuttan/QR_Code-generator"
     },
 
 ]
