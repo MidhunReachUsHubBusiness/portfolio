@@ -4,6 +4,7 @@ import DiscordBot from "../assets/discord-bot.png"
 import TaskFlow from '../assets/task-flow.png'
 import Adhithi from '../assets/Adhithi-eventmanagement.png'
 import QRCardStudio from '../assets/qr-card-studio.png'
+import WorkPilot from '../assets/WorkPilot.png'
 import { FaHtml5, FaCss3Alt, FaReact, FaBootstrap } from "react-icons/fa";
 import { SiDjango, SiJavascript, SiJquery, SiPython, SiTailwindcss } from "react-icons/si";
 
@@ -312,7 +313,97 @@ export const projects = [
         link: "https://qr-code-generator-orpin-eight.vercel.app",
         code_link: "https://github.com/MidhunSreekkuttan/QR_Code-generator"
     },
+    {
+        id: 7,
+        name: "WorkPilot",
+        project_type: "Full Stack Project",
 
+        description: "WorkPilot is a modern, full-stack, multi-tenant team collaboration and project management platform designed to streamline workspace management, project organization, task tracking, and real-time team communication. Built using a decoupled three-service architecture, the platform provides dedicated experiences for workspace managers and members, enabling teams to collaborate efficiently through project discussions, direct messaging, task assignments, live notifications, and centralized file management. It integrates secure authentication, role-based access control, email invitations, Kanban task boards, activity tracking, and real-time presence into a unified collaborative ecosystem.",
+
+        project_duration: "Ongoing",
+        team_size: "Personal Project",
+        status: "Deployed",
+
+        img: `${WorkPilot}`,
+
+        project_overview: "WorkPilot is a real-time collaborative workspace and project management application built with React, Django REST Framework, Node.js, Socket.IO, and PostgreSQL. The platform enables users to create or join multiple workspaces, connect with other users, manage projects, assign tasks, and communicate seamlessly. It provides two distinct workspace roles: Managers and Members. Managers can configure workspaces, invite teammates through time-limited email invitation codes, manage memberships, create projects, assign tasks, and monitor team progress. Members can access their assigned tasks, update task statuses, participate in project discussions, and optionally upload task-related files. The platform also includes a Friends Network for discovering users and sending connection requests, one-to-one direct messaging, project discussion threads, live online presence, typing indicators, read receipts, and real-time notifications. Its decoupled architecture separates Django-powered business logic and REST APIs from the dedicated Node.js and Socket.IO real-time communication service, while PostgreSQL manages the application's relational data.",
+
+        key_features: [
+            "Secure user authentication with email/password registration, Google OAuth 2.0, JWT authentication, HttpOnly cookies, and rotating refresh tokens",
+
+            "Multi-tenant workspace management supporting multiple workspaces with separate Manager and Member roles",
+
+            "Workspace invitations through email using time-limited invitation tokens, with invitation acceptance, decline, and revocation workflows",
+
+            "Friends and teammate discovery using email addresses and username handles, including friend requests, acceptance, decline, and removal",
+
+            "Project management with workspace-based project creation, member management, project overview, and progress tracking",
+
+            "Task management with Kanban boards, table views, task assignments, priorities, deadlines, status transitions, and filtering",
+
+            "Task collaboration with comments, @mentions, notifications, and optional file attachments up to 30 MB",
+
+            "Centralized workspace and project file libraries with secure downloads and in-browser image, text, and PDF previews",
+
+            "One-to-one direct messaging and project discussion threads with real-time message broadcasting, read receipts, and attachment previews",
+
+            "Live online presence, typing indicators, multi-tab connection tracking, and automatic reconnection synchronization using Socket.IO",
+
+            "Real-time in-app notifications with customizable notification preferences and automated task deadline reminders",
+
+            "Workspace activity audit trails and analytics dashboards for monitoring team and project activities",
+
+            "Client-side server-state caching and persistence using TanStack Query and IndexedDB",
+
+            "Containerized development environment using Docker and Docker Compose"
+        ],
+
+        techStack: [
+            { title: "React JS", description: "Frontend Development" },
+            { title: "Tailwind CSS", description: "UI Styling" },
+            { title: "Python", description: "Backend Programming Language" },
+            { title: "Django", description: "Core Backend Framework" },
+            { title: "Django REST Framework", description: "REST API Development" },
+            { title: "Node JS", description: "Real-Time Service Runtime" },
+            { title: "Express JS", description: "Real-Time Service Framework" },
+            { title: "Socket.io", description: "Real-Time Communication" },
+            { title: "PostgreSQL", description: "Relational Database" },
+            { title: "SimpleJWT", description: "Authentication & Token Management" },
+            { title: "IndexedDB", description: "Client-side Data Persistence" },
+            { title: "Docker", description: "Application Containerization" },
+        ],
+
+        project_timeline: [
+            {
+                title: "Planning & System Architecture",
+                time: "Development Phase",
+                description: "Defined the platform requirements, designed the multi-tenant workspace structure, established Manager and Member roles, and planned the decoupled React, Django, Node.js, and PostgreSQL architecture."
+            },
+            {
+                title: "Backend Development",
+                time: "Development Phase",
+                description: "Developed Django REST APIs, authentication, workspace management, role-based permissions, project management, task workflows, friendships, notifications, and file management."
+            },
+            {
+                title: "Frontend Development",
+                time: "Development Phase",
+                description: "Built the React application with responsive dashboards, workspace layouts, manager and member interfaces, project management views, task boards, chat interfaces, and reusable components."
+            },
+            {
+                title: "Real-Time Service Integration",
+                time: "Integration Phase",
+                description: "Implemented a dedicated Node.js and Socket.IO gateway for direct messaging, project discussions, typing indicators, online presence, notifications, and communication between the Django and Node.js services."
+            },
+            {
+                title: "Testing & Deployment",
+                time: "Deployment Phase",
+                description: "Implemented backend and real-time service tests, performed frontend linting and production builds, containerized the application using Docker Compose, and configured deployment across Vercel, Render, and Neon PostgreSQL."
+            }
+        ],
+
+        link: "https://work-pilot-topaz.vercel.app",
+        code_link: "https://github.com/MidhunSreekkuttan/WorkPilot"
+    },
 ]
 
 export const skillsData = [
