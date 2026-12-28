@@ -160,7 +160,7 @@ if (isDirectRun) {
     .then(() => process.exit(0))
     .catch(async (err) => {
       console.error("Admin setup failed:", err instanceof Error ? err.message : err);
-      await mongoose.disconnect().catch(() => {});
+      await mongoose.disconnect().catch(() => { });
       process.exit(1);
     });
 }

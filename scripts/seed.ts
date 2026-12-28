@@ -312,7 +312,7 @@ if (isDirectRun) {
     })
     .catch(async (err) => {
       console.error("Seed error:", err);
-      await mongoose.disconnect().catch(() => {});
+      await mongoose.disconnect().catch(() => { });
       process.exit(1);
     });
 }

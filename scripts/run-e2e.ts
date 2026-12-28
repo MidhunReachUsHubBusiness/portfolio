@@ -252,7 +252,7 @@ async function main() {
     await killProcessTree(portfolioProc);
     await killProcessTree(adminProc);
     await Promise.race([
-      mongoose.disconnect().catch(() => {}),
+      mongoose.disconnect().catch(() => { }),
       new Promise<void>((r) => setTimeout(r, 2000)),
     ]);
     const mongoPid = (
@@ -261,7 +261,7 @@ async function main() {
       }
     )?.instanceInfo?.instance?.mongodProcess?.pid;
     await Promise.race([
-      mongod.stop({ doCleanup: false, force: true }).catch(() => {}),
+      mongod.stop({ doCleanup: false, force: true }).catch(() => { }),
       new Promise<void>((r) => setTimeout(r, 3000)),
     ]);
     await killPid(mongoPid);
