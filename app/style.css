@@ -3019,3 +3019,63 @@ nav .mode:hover {
 #work:not(.sequence) .panorama {
   position: relative;
 }
+
+.lead small.no-indicator:before {
+  display: none;
+}
+.heroAvail {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.85em;
+}
+.hero-emph-serif-red {
+  font-family: Editorial, serif;
+  font-style: normal;
+  color: var(--signal);
+}
+.hero-emph-bold-accent {
+  font-weight: 750;
+  color: var(--signal);
+}
+.hero-emph-underline-accent {
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 0.08em;
+}
+.previewBanner {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  background: #141417ee;
+  color: #fff;
+  border: 1px solid #ff243e66;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font: 11px monospace;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.emptyWork {
+  text-align: center;
+  padding: 48px 24px;
+  max-width: 520px;
+}
+.caseList {
+  list-style: disc;
+  padding-left: 1.25em;
+  font-size: 13px;
+  color: var(--quiet);
+  display: grid;
+  gap: 4px;
+}
+.idLogo {
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: none !important;
+}

@@ -1,7 +1,13 @@
 node_modules/
 .next/
+admin/.next/
 .env*
+!.env.example
+!admin/.env.example
 *.tsbuildinfo
 test-results/
 playwright-report/
 .vercel/
+public/uploads/
+.mongodb-data/
+

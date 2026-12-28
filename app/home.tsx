@@ -1,13 +1,18 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LoadingSignal } from "./loading-signal";
-import Work from "./reel";
-import { useNavigation } from "./navigation";
-import { type Route, pages } from "./routes";
+
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { profile as me } from "./content";
+import type {
+  DeveloperWorkspaceData,
+  HeroData,
+  PortfolioPayload,
+} from "@portfolio/cms";
+import { LoadingSignal } from "./loading-signal";
+import Work from "./reel";
+import { useNavigation } from "./navigation";
+import { pages, type Route } from "./routes";
 import { water } from "./water";
 import {
   Dock,
@@ -19,8 +24,39 @@ import {
   Contact,
 } from "./sections";
 
-const nav = ["About", "Skills", "Work", "Journey", "Contact"];
-function Bench() {
+function renderHighlightedLine(
+  text: string,
+  phrase: string,
+  emphasisStyle: HeroData["emphasisStyle"],
+) {
+  if (!phrase || !text.toLowerCase().includes(phrase.toLowerCase())) {
+    return text;
+  }
+  const idx = text.toLowerCase().indexOf(phrase.toLowerCase());
+  const before = text.slice(0, idx);
+  const match = text.slice(idx, idx + phrase.length);
+  const after = text.slice(idx + phrase.length);
+  const cls =
+    emphasisStyle === "italic-serif-red"
+      ? undefined
+      : `hero-emph-${emphasisStyle}`;
+  return (
+    <>
+      {before}
+      {emphasisStyle === "italic-serif-red" ? (
+        <i>{match}</i>
+      ) : (
+        <span className={cls}>{match}</span>
+      )}
+      {after}
+    </>
+  );
+}
+
+function Bench({ data }: { data: DeveloperWorkspaceData }) {
+  const seg1 = data.progressSegments[0];
+  const seg2 = data.progressSegments[0] + data.progressSegments[1];
+
   return (
     <div
       className="bench"
@@ -37,55 +73,142 @@ function Bench() {
       }}
       onPointerLeave={(e) => (e.currentTarget.style.transform = "")}
     >
-      <small>01 — DEV DESK</small>
-      <div className="base" />
-      <div className="code">
-        <header>● ● ●　workspace.ts</header>
-        <pre>{`// idea into product
-const project = {
-  design: 'intentional',
-  code: 'clean',
-  motion: 'meaningful'
-};
-
-build(project);`}</pre>
-      </div>
-      <div className="ui">
-        <header>● ● ●　　 dashboard.tsx</header>
-        <strong>Product overview</strong>
-        <hr />
-        <div className="chart">
-          <div>
-            {[30, 65, 48, 86, 74].map((n) => (
-              <i key={n} style={{ height: n + "%" }} />
-            ))}
-          </div>
-          <aside>
-            <b />
-          </aside>
+      {data.showSectionLabel && (
+        <small>
+          {data.sectionNumber} — {data.sectionLabel}
+        </small>
+      )}
+      {data.showBasePlate && <div className="base" />}
+      {data.showCodeCard && (
+        <div className="code">
+          <header>● ● ●　{data.codeFilename}</header>
+          <pre>{data.codeContent}</pre>
         </div>
-        <hr />
-      </div>
-      <em>IDEA → BUILD</em>
-      <p>
-        Move your pointer over the workbench
-        <br />
-        on desktop to explore the depth.
-      </p>
+      )}
+      {data.showDashboardCard && (
+        <div className="ui">
+          <header>● ● ●　　 {data.dashboardFilename}</header>
+          <strong>{data.dashboardTitle}</strong>
+          <hr />
+          <div className="chart">
+            {data.showChart && (
+              <div>
+                {data.chartBars.map((n, idx) => (
+                  <i key={idx} style={{ height: n + "%" }} />
+                ))}
+              </div>
+            )}
+            {data.showProgressRing && (
+              <aside>
+                <b
+                  style={
+                    seg1 !== 32 || seg2 !== 61
+                      ? {
+                          background: `conic-gradient(#ff243e ${seg1}%, #271e20 ${seg1}% ${seg2}%, #cfc6c8 ${seg2}%)`,
+                        }
+                      : undefined
+                  }
+                />
+              </aside>
+            )}
+          </div>
+          <hr />
+        </div>
+      )}
+      {data.showFloatingBadge && <em>{data.floatingBadgeText}</em>}
+      {data.showInstructionText && (
+        <p>
+          {data.instructionLine1}
+          <br />
+          {data.instructionLine2}
+        </p>
+      )}
     </div>
   );
 }
-export default function Home({ entry }: { entry: Route }) {
+
+export default function Home({
+  entry,
+  initialData,
+  initialProjectSlug,
+  forcedTheme,
+  previewMode = false,
+}: {
+  entry: Route;
+  initialData: PortfolioPayload;
+  initialProjectSlug?: string;
+  forcedTheme?: "light" | "dark";
+  previewMode?: boolean;
+}) {
+  const [data, setData] = useState<PortfolioPayload>(initialData);
   const [mounted, mark] = useState(false);
   const wheel = useRef<Lenis | null>(null);
-  const [dark, theme] = useState(false);
+  const [dark, theme] = useState(forcedTheme === "dark");
   const [menu, M] = useState(false),
     [motion, A] = useState(false);
+  const knownNonceRef = useRef(
+    initialData.contentVersion.split("-")[0] || "1",
+  );
+
+  useEffect(() => {
+    setData(initialData);
+    knownNonceRef.current =
+      initialData.contentVersion.split("-")[0] || knownNonceRef.current;
+  }, [initialData]);
+
+  // Keep already-open public sessions fresh when content is published in Admin
+  useEffect(() => {
+    if (previewMode) return;
+    let cancelled = false;
+    async function checkForUpdate() {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const res = await fetch("/api/content-version", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = (await res.json()) as { version?: string };
+        const nextNonce = json.version?.split("-")[0];
+        if (
+          nextNonce &&
+          nextNonce !== "unconfigured" &&
+          nextNonce !== "fallback" &&
+          nextNonce !== "unseeded" &&
+          nextNonce !== knownNonceRef.current
+        ) {
+          knownNonceRef.current = nextNonce;
+          const fullRes = await fetch("/api/portfolio-public", {
+            cache: "no-store",
+          });
+          if (!fullRes.ok) return;
+          const fresh = (await fullRes.json()) as PortfolioPayload;
+          if (!cancelled) {
+            setData(fresh);
+            requestAnimationFrame(() => ScrollTrigger.refresh());
+          }
+        }
+      } catch {
+        // Silent network fallback when offline
+      }
+    }
+    const timer = setInterval(checkForUpdate, 15000);
+    window.addEventListener("focus", checkForUpdate);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      window.removeEventListener("focus", checkForUpdate);
+    };
+  }, [previewMode]);
+
   useLayoutEffect(() => {
     mark(true);
     gsap.registerPlugin(ScrollTrigger);
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () =>
+    const sync = () => {
+      if (data.siteSettings.motionDefault === "off") {
+        A(false);
+        return;
+      }
       A(
         !media.matches &&
           !(
@@ -94,13 +217,25 @@ export default function Home({ entry }: { entry: Route }) {
           !(navigator as Navigator & { connection?: { saveData: boolean } })
             .connection?.saveData,
       );
+    };
     const preference = matchMedia("(prefers-color-scheme:dark)");
-    const applyMode = () =>
-      theme(
-        (new URLSearchParams(location.search).get("theme") ??
-          localStorage.getItem("mode") ??
-          (preference.matches ? "dark" : "light")) === "dark",
-      );
+    const applyMode = () => {
+      if (forcedTheme) {
+        theme(forcedTheme === "dark");
+        return;
+      }
+      const queryTheme = new URLSearchParams(location.search).get("theme");
+      const storedTheme = localStorage.getItem("mode");
+      const configuredDefault =
+        data.siteSettings.defaultTheme === "dark"
+          ? "dark"
+          : data.siteSettings.defaultTheme === "light"
+            ? "light"
+            : preference.matches
+              ? "dark"
+              : "light";
+      theme((queryTheme ?? storedTheme ?? configuredDefault) === "dark");
+    };
     applyMode();
     preference.addEventListener("change", applyMode);
     sync();
@@ -109,7 +244,12 @@ export default function Home({ entry }: { entry: Route }) {
       media.removeEventListener("change", sync);
       preference.removeEventListener("change", applyMode);
     };
-  }, []);
+  }, [
+    forcedTheme,
+    data.siteSettings.defaultTheme,
+    data.siteSettings.motionDefault,
+  ]);
+
   useEffect(() => {
     document.body.classList.toggle("still", !motion);
     if (!motion) return;
@@ -117,7 +257,6 @@ export default function Home({ entry }: { entry: Route }) {
       for (const selector of [
         ".intro",
         ".elements>*",
-
         ".facts",
         "#contact h2",
       ]) {
@@ -189,20 +328,23 @@ export default function Home({ entry }: { entry: Route }) {
           },
         );
       });
-      gsap.fromTo(
-        ".spine",
-        { "--fill": "0%" },
-        {
-          "--fill": "100%",
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".spine",
-            start: "top 65%",
-            end: "bottom 65%",
-            scrub: true,
+      const spineEl = document.querySelector(".spine");
+      if (spineEl) {
+        gsap.fromTo(
+          spineEl,
+          { "--fill": "0%" },
+          {
+            "--fill": "100%",
+            ease: "none",
+            scrollTrigger: {
+              trigger: spineEl,
+              start: "top 65%",
+              end: "bottom 65%",
+              scrub: true,
+            },
           },
-        },
-      );
+        );
+      }
     });
     return () => {
       desktop.revert();
@@ -210,11 +352,47 @@ export default function Home({ entry }: { entry: Route }) {
       ctx.revert();
       stop?.();
     };
-  }, [motion]);
-  const active = useNavigation(wheel);
+  }, [motion, data.contentVersion]);
+
+  const active = useNavigation(wheel, data, previewMode);
+
+  const visibleSectionMap = new Map<string, boolean>();
+  for (const s of data.siteSettings.sections) {
+    visibleSectionMap.set(s.key, s.isVisible);
+  }
+  const isSectionVisible = (key: string) =>
+    visibleSectionMap.get(key) !== false;
+
+  const topNavSections = [...data.siteSettings.sections]
+    .filter((s) => s.isVisible && s.showInTopNav)
+    .sort((a, b) => a.order - b.order);
+
+  const customTopLinks = [...data.siteSettings.customNavLinks]
+    .filter(
+      (l) => l.isVisible && (l.placement === "top" || l.placement === "both"),
+    )
+    .sort((a, b) => a.order - b.order);
+
+  const hero = data.hero;
+  const visibleButtons = [...hero.ctaButtons]
+    .filter((b) => b.isVisible)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const renderEmphasizedLine3 = (text: string) => {
+    if (hero.emphasisStyle === "italic-serif-red") {
+      return <i>{text}</i>;
+    }
+    return <span className={`hero-emph-${hero.emphasisStyle}`}>{text}</span>;
+  };
+
   return (
     <main id="top" data-theme={dark ? "dark" : "light"}>
-      {!entry && <LoadingSignal />}
+      {previewMode && (
+        <div className="previewBanner">
+          DRAFT PREVIEW — Viewing unpublished CMS content from MongoDB
+        </div>
+      )}
+      {!entry && !previewMode && <LoadingSignal />}
       <noscript>
         <style>
           {
@@ -222,11 +400,13 @@ export default function Home({ entry }: { entry: Route }) {
           }
         </style>
         <div className="fallbackNav">
-          {Object.keys(pages).map((slug) => (
-            <a key={slug} href={"/" + slug}>
-              {slug || "Home"}
-            </a>
-          ))}
+          {Object.keys(pages)
+            .filter((slug) => !slug || isSectionVisible(slug))
+            .map((slug) => (
+              <a key={slug} href={"/" + slug}>
+                {slug || "Home"}
+              </a>
+            ))}
         </div>
       </noscript>
       <div
@@ -242,22 +422,42 @@ export default function Home({ entry }: { entry: Route }) {
           }}
         >
           <a className="logo" href="/" aria-label="Home">
-            <svg viewBox="0 0 56 40" fill="currentColor" aria-hidden="true">
-              <path d="M1 38 8 2h9l11 19L40 2h9L30 33h-5L14 15l-4 23Z" />
-              <path fill="var(--signal)" d="m43 17 7-12 5 33H46Z" />
-            </svg>
+            {data.siteSettings.navbarLogoType === "image" &&
+            data.siteSettings.navbarLogoUrl ? (
+              <img src={data.siteSettings.navbarLogoUrl} alt="Home" />
+            ) : data.siteSettings.navbarLogoType === "text" ? (
+              <strong style={{ fontSize: 18 }}>
+                {data.siteSettings.navbarMonogramText || "MM"}
+              </strong>
+            ) : (
+              <svg viewBox="0 0 56 40" fill="currentColor" aria-hidden="true">
+                <path d="M1 38 8 2h9l11 19L40 2h9L30 33h-5L14 15l-4 23Z" />
+                <path fill="var(--signal)" d="m43 17 7-12 5 33H46Z" />
+              </svg>
+            )}
           </a>
           <button id="toggle" aria-expanded={menu} onClick={() => M(!menu)}>
             {menu ? "Close" : "Menu"}
           </button>
           <div className={menu ? "links open" : "links"}>
-            {nav.map((n) => (
+            {topNavSections.map((sec) => (
               <a
-                key={n}
+                key={sec.key}
                 onClick={() => M(false)}
-                href={n === "Work" ? "/projects" : "/" + n.toLowerCase()}
+                href={sec.key === "projects" ? "/projects" : "/" + sec.key}
               >
-                {n}
+                {sec.topNavLabel}
+              </a>
+            ))}
+            {customTopLinks.map((link) => (
+              <a
+                key={link.id}
+                onClick={() => M(false)}
+                href={link.url}
+                target={link.openInNewTab ? "_blank" : undefined}
+                rel={link.openInNewTab ? "noopener noreferrer" : undefined}
+              >
+                {link.label}
               </a>
             ))}
           </div>
@@ -267,10 +467,12 @@ export default function Home({ entry }: { entry: Route }) {
             aria-pressed={dark}
             onClick={() => {
               theme(!dark);
-              localStorage.setItem("mode", dark ? "light" : "dark");
-              const u = new URL(location.href);
-              u.searchParams.delete("theme");
-              history.replaceState(history.state, "", u);
+              if (!previewMode) {
+                localStorage.setItem("mode", dark ? "light" : "dark");
+                const u = new URL(location.href);
+                u.searchParams.delete("theme");
+                history.replaceState(history.state, "", u);
+              }
             }}
           >
             <span aria-hidden>{dark ? "☾" : "☀"}</span>{" "}
@@ -281,35 +483,82 @@ export default function Home({ entry }: { entry: Route }) {
           <>
             <div className="lead">
               <div>
-                <small>
-                  {me.name} · {me.role}
+                <small className={hero.showStatusIndicator ? undefined : "no-indicator"}>
+                  {hero.introLabel || `${hero.displayName} · ${hero.designation}`}
+                  {hero.availabilityStatus && (
+                    <span className="heroAvail">{hero.availabilityStatus}</span>
+                  )}
                 </small>
                 <h1>
-                  Built to
-                  <br />
-                  make things
-                  <br />
-                  <i>work.</i>
+                  {hero.headingLine1 && (
+                    <>
+                      {renderHighlightedLine(
+                        hero.headingLine1,
+                        hero.highlightedPhrase,
+                        hero.emphasisStyle,
+                      )}
+                      <br />
+                    </>
+                  )}
+                  {hero.headingLine2 && (
+                    <>
+                      {renderHighlightedLine(
+                        hero.headingLine2,
+                        hero.highlightedPhrase,
+                        hero.emphasisStyle,
+                      )}
+                      <br />
+                    </>
+                  )}
+                  {hero.highlightedLine3 &&
+                    renderEmphasizedLine3(hero.highlightedLine3)}
+                  {hero.extraHeadingLines.map((extra) => (
+                    <React.Fragment key={extra.id}>
+                      <br />
+                      {extra.isHighlighted
+                        ? renderEmphasizedLine3(extra.text)
+                        : extra.text}
+                    </React.Fragment>
+                  ))}
                 </h1>
                 <p>
-                  From the first line of code to the final interaction.
-                  <br />
-                  <strong>Software, design and the web.</strong>
+                  {hero.descriptionPrimary}
+                  {hero.descriptionSecondary && (
+                    <>
+                      <br />
+                      {hero.descriptionSecondaryBold ? (
+                        <strong>{hero.descriptionSecondary}</strong>
+                      ) : (
+                        hero.descriptionSecondary
+                      )}
+                    </>
+                  )}
+                  {hero.supportingCaption && (
+                    <>
+                      <br />
+                      <span>{hero.supportingCaption}</span>
+                    </>
+                  )}
                 </p>
                 <div className="flex gap-3">
-                  <a className="pill blue" href="/projects">
-                    Explore selected work
-                  </a>
-                  <a className="pill" href="/about">
-                    Get to know me
-                  </a>
+                  {visibleButtons.map((btn) => (
+                    <a
+                      key={btn.id}
+                      className={btn.variant === "primary" ? "pill blue" : "pill"}
+                      href={btn.url}
+                      target={btn.openInNewTab ? "_blank" : undefined}
+                      rel={btn.openInNewTab ? "noopener noreferrer" : undefined}
+                    >
+                      {btn.label}
+                    </a>
+                  ))}
                 </div>
               </div>
-              <Bench />
+              <Bench data={data.developerWorkspace} />
             </div>
             <footer>
               <a href="/about">
-                <b>01 / Portfolio</b>　·　scroll to explore
+                <b>{hero.footerLabel}</b>　·　{hero.footerHint}
               </a>
               <button aria-pressed={motion} onClick={() => A(!motion)}>
                 Motion {motion ? "on" : "off"}
@@ -318,29 +567,74 @@ export default function Home({ entry }: { entry: Route }) {
           </>
         )}
       </div>
-      {mounted && <Dock active={active} />}
-      {(mounted || !entry || entry === "about") && <About motion={motion} />}
-      {(mounted || !entry || entry === "skills") && <Table />}
-      {(mounted || !entry || entry === "projects") && (
-        <Work
+      {mounted && <Dock active={active} siteSettings={data.siteSettings} />}
+      {isSectionVisible("about") && (mounted || !entry || entry === "about") && (
+        <About
           motion={motion}
-          jump={(top) => {
-            if (wheel.current) {
-              wheel.current.reset();
-              wheel.current.scrollTo(top, { immediate: true });
-            } else window.scrollTo({ top, behavior: "instant" });
-            ScrollTrigger.update();
-          }}
+          about={data.about}
+          socialLinks={data.siteSettings.socialLinks}
         />
       )}
-      {(mounted || !entry || entry === "learning") && <Learning />}
-      {(mounted || !entry || entry === "journey") && <Journey />}
-      {(mounted || !entry || entry === "achievements") && (
-        <Highlights motion={motion} />
+      {isSectionVisible("skills") && (mounted || !entry || entry === "skills") && (
+        <Table
+          skills={data.skills}
+          categories={data.skillCategories}
+          headers={data.siteSettings.sectionHeaders}
+        />
       )}
-      {(mounted || !entry || entry === "contact") && (
-        <Contact motion={motion} />
-      )}
+      {isSectionVisible("projects") &&
+        (mounted || !entry || entry === "projects") && (
+          <Work
+            motion={motion}
+            projects={data.projects}
+            ownerName={data.siteSettings.ownerName}
+            headers={data.siteSettings.sectionHeaders}
+            initialSlug={initialProjectSlug}
+            previewMode={previewMode}
+            jump={(top) => {
+              if (wheel.current) {
+                wheel.current.reset();
+                wheel.current.scrollTo(top, { immediate: true });
+              } else window.scrollTo({ top, behavior: "instant" });
+              ScrollTrigger.update();
+            }}
+          />
+        )}
+      {isSectionVisible("learning") &&
+        (mounted || !entry || entry === "learning") && (
+          <Learning
+            items={data.learning}
+            headers={data.siteSettings.sectionHeaders}
+          />
+        )}
+      {isSectionVisible("journey") &&
+        (mounted || !entry || entry === "journey") && (
+          <Journey
+            experiences={data.experiences}
+            education={data.education}
+            headers={data.siteSettings.sectionHeaders}
+          />
+        )}
+      {isSectionVisible("achievements") &&
+        (mounted || !entry || entry === "achievements") && (
+          <Highlights
+            motion={motion}
+            achievements={data.achievements}
+            headers={data.siteSettings.sectionHeaders}
+          />
+        )}
+      {isSectionVisible("contact") &&
+        data.contactSettings.isVisible &&
+        (mounted || !entry || entry === "contact") && (
+          <Contact
+            motion={motion}
+            contact={data.contactSettings}
+            socialLinks={data.siteSettings.socialLinks}
+            footerText={data.siteSettings.footerText}
+            copyrightText={data.siteSettings.copyrightText}
+            backToTopLabel={data.siteSettings.backToTopLabel}
+          />
+        )}
     </main>
   );
 }

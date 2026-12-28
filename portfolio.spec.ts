@@ -1,3 +1,5 @@
+import os from "node:os";
+import path from "node:path";
 import { test, expect } from "@playwright/test";
 for (const width of [1200, 390, 320]) {
   test("Portfolio at " + width, async ({ browser }) => {
@@ -12,7 +14,7 @@ for (const width of [1200, 390, 320]) {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await page.screenshot({ path: "/tmp/page" + width + ".jpg" });
+    await page.screenshot({ path: path.join(os.tmpdir(), "page" + width + ".jpg") });
     expect(
       await page.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBeTruthy();
@@ -75,7 +77,7 @@ for (const width of [1200, 390, 320]) {
     if (width === 1200) {
       await page.mouse.wheel(0, 620);
       await expect(page.locator("#work article h2")).toHaveText("Forma");
-      await page.screenshot({ path: "/tmp/work.jpg" });
+      await page.screenshot({ path: path.join(os.tmpdir(), "work.jpg") });
     }
     await page.getByLabel("Show Loomline").click();
     await expect(page.locator("#work article h2")).toHaveText("Loomline");
