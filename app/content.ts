@@ -139,6 +139,7 @@ export const projects = [
     detail:
       "Compare date ranges, filter by plan and trace a change in revenue back to the subscriptions behind it.",
     url: "",
+    embed: false,
   },
   {
     title: "Relay",
@@ -150,6 +151,7 @@ export const projects = [
     detail:
       "Assign a driver, review late departures and inspect a timestamped history of each route change.",
     url: "",
+    embed: false,
   },
   {
     title: "Forma",
@@ -161,6 +163,7 @@ export const projects = [
     detail:
       "Choose a finish, inspect the object and check stock before adding a piece to the basket.",
     url: "",
+    embed: false,
   },
   {
     title: "Loomline",
@@ -172,5 +175,6 @@ export const projects = [
     detail:
       "Connect an upload to validation and export steps. Inspect API responses and retry a failed step without rerunning the entire workflow.",
     url: "",
+    embed: false,
   },
 ];

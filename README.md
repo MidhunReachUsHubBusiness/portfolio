@@ -1,17 +1,19 @@
-# Midhun M · private portfolio review
+# Midhun M · portfolio review
 
-Use Node 22 or 24 and npm. From this directory run `npm ci`, then `npm run dev`. Visit http://localhost:3000/. For a production review run `npm run build`, `npm run check` and `npm start`.
+Use Node 22 or 24. Run `npm ci` from this directory whenever the lockfile changes, then `npm run dev`. Open http://localhost:3000/. The desktop scroll integration uses Lenis 1.3.32 from the lockfile and GSAP's ticker. For production checks run `npm run build`, `npm run check` and `npm start`.
 
-## Review and edit
+## Editing the draft
 
-Edit app/content.ts. Confirm draft intro and technology list, add a portrait path (place your photo in public), replace project summaries, details and URLs, fill in dated timeline entries before the final contact entry, and add links including a mailto address and résumé path. The skill tuples contain symbol, name, family index and description. The array order fills four rows of eight. Families fade in place. Replace the learning topics and portfolio milestones with verified credentials and achievements when available. Keep at least two projects. Flux, Relay, Forma and Loomline are fictional samples. Each art key selects an interface in app/reel.tsx. Forma also uses app/art.tsx. Replace with approved work samples when available. No analytics, external fonts, form endpoint or credentials are required.
+Edit `app/content.ts` for profile, résumé, links, skills, journey and projects. Replace the sample timeline and milestones with verified information. Skills appear in their array order across four rows of eight. Family filtering leaves them in place. Select with Tab or arrow keys and Enter. Escape clears the inspector.
 
-Switch Studio to Original at the foot of the hero or open /?theme=original. Toggle motion separately. Desktop project transitions respond to scrolling, with numbered navigation for all sizes. Touch screens and smaller windows support direct project selection. Drag the badge sideways to swing it. Tap or press Enter to flip it. Use Tab and Enter to select skills. Arrow keys move between enabled skills. Escape clears the inspector. Devices without WebGL2 see CSS artwork. Reduced motion defaults to manual project selection.
+Flux, Relay, Forma and Loomline are fictional. Each art key selects matching local HTML and a 1280 × 820 JPEG in `public/demos`. Keep at least two projects. To use a real project, supply its approved artwork, details and full HTTPS URL. Leave embed disabled for an external link only, or enable it for a trusted site that permits framing. Browsers do not reliably report cross-origin embed failures, so the external action remains available. The contact form validates locally and has no delivery or storage integration.
 
-## Test
+## Navigation and motion
 
-After building, run `npx playwright install chromium` and `npm test` with port 3000 free or serving the production build. Alternatively set CHROMIUM to your installed Chromium executable. The tests use desktop and simulated touch viewports, including reduced motion at 320px.
+The Light and Dark modes follow system preference until you choose a mode in the navigation. Use `/?theme=light` or `/?theme=dark` for a temporary override. Motion can be toggled separately in the hero footer. Reduced motion and resource-saving modes use manual project selection. Drag the badge horizontally or activate it to flip.
 
-## Vercel after approval
+Route names and metadata live in `app/routes.ts`. Section URLs serve focused HTML before the continuous page mounts. The root and section routes remain noindex during review. No canonical host or sitemap is published. At release, verify the domain and real content, decide which distinct pages should be indexed, and include only those URLs in canonicals and the sitemap. Check robots directives in both the layout and route metadata.
 
-Import a private copy of this project into Vercel using the Next.js preset, npm ci, npm run build and the default output directory. Enable deployment protection before creating previews. Check the root route, deep links and all supplied URLs. Remove the noindex setting in app/layout.tsx only when public indexing is wanted. Deploy to production only after content and release approval.
+## Tests
+
+Run `npx playwright install chromium` or set CHROMIUM to an installed Chromium executable. After building, use `npm test` with port 3000 free or serving the production build. Tests exercise responsive layouts, history, no-script routes, desktop wheel motion, touch, keyboard controls, project frames and contact validation.

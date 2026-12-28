@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Relay · Local sample</title
+  ><link rel="stylesheet" href="site.css" /><style>
+    body {
+      --bg: #f6f5ed;
+      --fg: #242724;
+      --card: #ffffff;
+      --rule: #dbddd2;
+    }
+    article {
+      padding: 16px;
+      background: #ffe4b9;
+    }
+    article:nth-child(2) {
+      background: #d9e5ff;
+    }
+    article:last-child {
+      background: #cbecd8;
+    }
+    article div {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+    article b {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+    article button {
+      margin-top: 16px;
+    }
+  </style>
+  <body>
+    <header>
+      <b>✳ Relay</b><span>Operations　 /　 South hub</span
+      ><small>Local demo</small>
+    </header>
+    <main>
+      <div class="line">
+        <h1>Dispatch board</h1>
+        <output aria-live="polite">9 shipments</output>
+      </div>
+      <div class="grid">
+        <article>
+          <h3>● Ready</h3>
+          <div>
+            <small>RX–100</small><b>Kochi ↗</b>Bay 01　·　9:30<button>
+              Advance →
+            </button>
+          </div>
+          <div>
+            <small>RX–101</small><b>Kollam ↗</b>Bay 02　·　10:30<button>
+              Advance →
+            </button>
+          </div>
+          <div>
+            <small>RX–102</small><b>Kannur ↗</b>Bay 03　·　11:30<button>
+              Advance →
+            </button>
+          </div>
+        </article>
+        <article>
+          <h3>● On route</h3>
+          <div>
+            <small>RX–103</small><b>Thrissur ↗</b>Bay 04　·　12:30<button>
+              Advance →
+            </button>
+          </div>
+          <div>
+            <small>RX–104</small><b>Kottayam ↗</b>Bay 05　·　13:30<button>
+              Advance →
+            </button>
+          </div>
+          <div>
+            <small>RX–105</small><b>Kozhikode ↗</b>Bay 06　·　14:30<button>
+              Advance →
+            </button>
+          </div>
+        </article>
+        <article>
+          <h3>● Delivered</h3>
+          <div>
+            <small>RX–106</small><b>Palakkad ↗</b>Bay 07　·　15:30<button>
+              Advance →
+            </button>
+          </div>
+          <div>
+            <small>RX–107</small><b>Alappuzha ↗</b>Bay 08　·　16:30<button>
+              Advance →
+            </button>
+          </div>
+          <div>
+            <small>RX–108</small><b>Munnar ↗</b>Bay 09　·　17:30<button>
+              Advance →
+            </button>
+          </div>
+        </article>
+      </div>
+      <h2>Activity log</h2>
+      <ul>
+        <li>Shift opened · South hub</li>
+      </ul>
+    </main>
+    <footer>Sample data · Relay<a href="#top">Back to top ↑</a></footer>
+    <script>
+      const lanes = document.querySelectorAll("article");
+      for (const btn of document.querySelectorAll("button")) {
+        const card = btn.parentElement;
+        function label() {
+          btn.textContent =
+            card.parentElement === lanes[2] ? "Requeue" : "Advance →";
+        }
+        label();
+        btn.onclick = () => {
+          const lane = card.parentElement.nextElementSibling || lanes[0];
+          lane.append(card);
+          label();
+          const row = document.createElement("li");
+          row.textContent =
+            card.querySelector("b").textContent +
+            " " +
+            lane.querySelector("h3").textContent;
+          document.querySelector("ul").prepend(row);
+          document.querySelector("output").textContent = row.textContent;
+        };
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Forma · Local sample</title
+  ><link rel="stylesheet" href="site.css" /><style>
+    body {
+      --bg: #eeeae3;
+      --fg: #211f1a;
+      --card: #f7f5f1;
+      --rule: #cfc9be;
+    }
+    h1 {
+      font: italic clamp(64px, 10vw, 180px)/1 Georgia;
+      letter-spacing: -0.08em;
+    }
+    .object {
+      perspective: 900px;
+      height: 420px;
+      display: grid;
+      place-items: center;
+      background: #ddd8cd;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .object div {
+      transform-style: preserve-3d;
+      transform: rotateX(57deg) rotateZ(-26deg);
+      transition: transform 0.8s;
+    }
+    .object:hover div {
+      transform: rotateX(40deg) rotateZ(50deg);
+    }
+    i {
+      position: absolute;
+      inset: -96px;
+      background: linear-gradient(35deg, #182479, #4265ff);
+      border: 2px solid #97bfff;
+      box-shadow: 0 10px 30px #20153935;
+    }
+    .amber i {
+      background: linear-gradient(35deg, #813716, #ffb344);
+      border-color: #ffe7a4;
+    }
+    .object i:nth-child(6) {
+      background: #fff4dc;
+    }
+    p {
+      max-width: 50ch;
+      margin: 24px 0;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 40% 1fr;
+      gap: 6%;
+      align-items: center;
+      margin: 40px 0 90px;
+    }
+    @media (max-width: 640px) {
+      .pair {
+        display: block;
+      }
+      .object {
+        margin-top: 20px;
+        height: 330px;
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <b>✳ Forma</b><span>Objects　 /　 Collection 01</span
+      ><small>Local demo</small>
+    </header>
+    <main>
+      <div class="pair">
+        <div>
+          <small>01 / Cast acrylic</small>
+          <h1>Fold</h1>
+          <p>
+            Fifteen layers of translucent acrylic turn a simple square into a
+            shifting study of light.
+          </p>
+          <select aria-label="Finish">
+            <option>Cobalt</option>
+            <option>Amber</option>
+          </select>
+          <button>Add to bag · $84</button>
+          <p><output aria-live="polite">Bag (0)</output></p>
+        </div>
+        <div class="object">
+          <div>
+            <i style="transform: translateZ(-98px) rotate(0deg)"></i
+            ><i style="transform: translateZ(-84px) rotate(4deg)"></i
+            ><i style="transform: translateZ(-70px) rotate(8deg)"></i
+            ><i style="transform: translateZ(-56px) rotate(12deg)"></i
+            ><i style="transform: translateZ(-42px) rotate(16deg)"></i
+            ><i style="transform: translateZ(-28px) rotate(20deg)"></i
+            ><i style="transform: translateZ(-14px) rotate(24deg)"></i
+            ><i style="transform: translateZ(0px) rotate(28deg)"></i
+            ><i style="transform: translateZ(14px) rotate(32deg)"></i
+            ><i style="transform: translateZ(28px) rotate(36deg)"></i
+            ><i style="transform: translateZ(42px) rotate(40deg)"></i
+            ><i style="transform: translateZ(56px) rotate(44deg)"></i
+            ><i style="transform: translateZ(70px) rotate(48deg)"></i
+            ><i style="transform: translateZ(84px) rotate(52deg)"></i
+            ><i style="transform: translateZ(98px) rotate(56deg)"></i>
+          </div>
+        </div>
+      </div>
+      <hr />
+      <h2>Object notes</h2>
+      <ul>
+        <li>Dimensions <span>18 × 18 × 12 cm</span></li>
+        <li>Material <span>Polished acrylic</span></li>
+        <li>Finish <span>Hand buffed</span></li>
+        <li>Care <span>Soft cloth only</span></li>
+      </ul>
+      <h2>Shopping bag</h2>
+      <ul id="bag"></ul>
+      <p>Sample shop only. Checkout is disabled.</p>
+    </main>
+    <footer>Sample data · Forma<a href="#top">Back to top ↑</a></footer>
+    <script>
+      let count = 0;
+      const finish = document.querySelector("select");
+      finish.onchange = () =>
+        document
+          .querySelector(".object")
+          .classList.toggle("amber", !!finish.selectedIndex);
+      document.querySelector("button").onclick = () => {
+        const li = document.createElement("li");
+        li.textContent = "Fold / " + finish.value + " · $84";
+        document.querySelector("#bag").append(li);
+        document.querySelector("output").textContent =
+          "Bag (" + ++count + ") · $" + 84 * count;
+      };
+    </script>
+  </body>
+</html>

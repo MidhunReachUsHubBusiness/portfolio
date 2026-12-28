@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Loomline · Local sample</title
+  ><link rel="stylesheet" href="site.css" /><style>
+    body {
+      --bg: #0a2320;
+      --fg: #e0fff2;
+      --card: #143e38;
+      --rule: #326257;
+    }
+    button {
+      background: #aafcbc;
+      color: #13291a;
+    }
+    .graph {
+      padding: 100px 4%;
+      background: radial-gradient(#8deecd55 1px, transparent 1px) 0 0/16px 16px;
+      border: 1px solid var(--rule);
+      border-radius: 24px;
+    }
+    .grid {
+      gap: 5%;
+    }
+    article {
+      position: relative;
+    }
+    article b {
+      font-size: clamp(20px, 3vw, 46px);
+      color: #a4f7bc;
+    }
+    article + article:before {
+      content: "";
+      position: absolute;
+      right: 100%;
+      width: 18%;
+      top: 50%;
+      height: 2px;
+      background: #80dba5;
+    }
+    article:nth-child(2) {
+      transform: translateY(-32px);
+    }
+    @media (max-width: 620px) {
+      .graph {
+        padding: 38px 15px;
+        margin-top: 18px;
+      }
+      .grid {
+        gap: 14px;
+      }
+      article:nth-child(2) {
+        transform: none;
+      }
+      article + article:before {
+        display: none;
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <b>✳ Loomline</b><span>Workspace　 /　 Imports</span
+      ><small>Local demo</small>
+    </header>
+    <main>
+      <div class="line">
+        <h1>Import pipeline</h1>
+        <button>▶ Run sample</button>
+      </div>
+      <div class="graph">
+        <div class="grid">
+          <article><small>Step 01</small><b>↑ Upload</b>orders.csv</article>
+          <article><small>Step 02</small><b>◇ Validate</b>Schema v2</article>
+          <article><small>Step 03</small><b>↗ Export</b>JSON response</article>
+        </div>
+      </div>
+      <h2><output aria-live="polite">Ready to run</output></h2>
+      <p>Process a local sample of 128 orders. No files leave this page.</p>
+      <h2>Run history</h2>
+      <ul>
+        <li>Run #18<span>128 rows　·　Complete</span></li>
+        <li>Run #17<span>128 rows　·　Complete</span></li>
+        <li>Run #16<span>128 rows　·　Complete</span></li>
+        <li>Run #15<span>128 rows　·　Complete</span></li>
+        <li>Run #14<span>128 rows　·　Complete</span></li>
+        <li>Run #13<span>128 rows　·　Complete</span></li>
+        <li>Run #12<span>128 rows　·　Complete</span></li>
+        <li>Run #11<span>128 rows　·　Complete</span></li>
+        <li>Run #10<span>128 rows　·　Complete</span></li>
+      </ul>
+    </main>
+    <footer>Sample data · Loomline<a href="#top">Back to top ↑</a></footer>
+    <script>
+      let n = 18;
+      document.querySelector("button").onclick = async function () {
+        this.disabled = true;
+        const status = document.querySelector("output");
+        for (const step of document.querySelectorAll("article")) {
+          status.textContent = step.querySelector("b").textContent;
+          step.style.borderColor = "#9dfa9d";
+          await new Promise((r) => setTimeout(r, 440));
+          step.style.borderColor = "";
+        }
+        status.textContent = "128 rows exported";
+        const row = document.createElement("li");
+        row.textContent = "Run #" + ++n + " · 128 rows · Complete";
+        document.querySelector("ul").prepend(row);
+        this.disabled = false;
+      };
+    </script>
+  </body>
+</html>

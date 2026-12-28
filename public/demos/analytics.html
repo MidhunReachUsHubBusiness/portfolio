@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Flux · Local sample</title
+  ><link rel="stylesheet" href="site.css" /><style>
+    body {
+      --bg: #121123;
+      --fg: #f7f5ff;
+      --card: #211f39;
+      --rule: #393653;
+    }
+    article small {
+      color: #c1bde2;
+    }
+    em {
+      color: #91ecc4;
+      font-style: normal;
+    }
+    svg {
+      background: repeating-linear-gradient(
+        transparent 0 48px,
+        #ffffff17 48px 49px
+      );
+    }
+  </style>
+  <body>
+    <header>
+      <b>✳ Flux</b><span>Overview　 /　 Subscriptions</span
+      ><small>Local demo</small>
+    </header>
+    <main>
+      <div class="line">
+        <h1>Revenue overview</h1>
+        <select aria-label="Period">
+          <option>Last 30 days</option>
+          <option>Last 7 days</option>
+        </select>
+      </div>
+      <div class="grid">
+        <article>
+          <small>Recurring revenue</small><b>$48,260</b><em>↗ 12.4%</em>
+        </article>
+        <article>
+          <small>Active trials</small><b>1,284</b><em>↗ 8.2%</em>
+        </article>
+        <article><small>Conversion</small><b>21.7%</b><em>↗ 2.1%</em></article>
+      </div>
+      <br />
+      <article>
+        <h3>Revenue by day</h3>
+        <svg viewBox="0 0 800 190">
+          <defs>
+            <linearGradient id="fill" x2="0" y2="100%">
+              <stop stop-color="#9988ff" />
+              <stop offset="1" stop-color="#605af8" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#fill)" stroke="#bcaaff" stroke-width="4" />
+        </svg>
+      </article>
+      <h2>Subscription activity</h2>
+      <ul>
+        <li>Account 2036<span>Starter</span><em>Renewed</em></li>
+        <li>Account 2035<span>Growth</span><em>Trial started</em></li>
+        <li>Account 2034<span>Scale</span><em>Upgraded</em></li>
+        <li>Account 2033<span>Starter</span><em>Renewed</em></li>
+        <li>Account 2032<span>Growth</span><em>Trial started</em></li>
+        <li>Account 2031<span>Scale</span><em>Upgraded</em></li>
+        <li>Account 2030<span>Starter</span><em>Renewed</em></li>
+        <li>Account 2029<span>Growth</span><em>Trial started</em></li>
+        <li>Account 2028<span>Scale</span><em>Upgraded</em></li>
+        <li>Account 2027<span>Starter</span><em>Renewed</em></li>
+        <li>Account 2026<span>Growth</span><em>Trial started</em></li>
+        <li>Account 2025<span>Scale</span><em>Upgraded</em></li>
+      </ul>
+    </main>
+    <footer>Sample data · Flux<a href="#top">Back to top ↑</a></footer>
+    <script>
+      const period = document.querySelector("select");
+      function update() {
+        const short = period.selectedIndex;
+        document
+          .querySelectorAll("article b")
+          .forEach(
+            (el, i) =>
+              (el.textContent = (
+                short
+                  ? ["$46,520", "328", "24.2%"]
+                  : ["$48,260", "1,284", "21.7%"]
+              )[i]),
+          );
+        document
+          .querySelector("path")
+          .setAttribute(
+            "d",
+            (short
+              ? "M0 130 L125 75 260 95 400 32 540 76 675 24 800 40"
+              : "M0 145 Q45 90 80 115 T150 100 S220 70 260 100 S328 120 370 66 S440 30 480 60 S550 105 610 65 S670 19 712 48 S770 27 800 10") +
+              " V190 H0",
+          );
+      }
+      period.onchange = update;
+      update();
+    </script>
+  </body>
+</html>

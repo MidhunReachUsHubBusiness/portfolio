@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { useBadge } from "./badge";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -45,7 +46,7 @@ export function Dock() {
         return (
           <a
             key={t}
-            href={"#" + id}
+            href={id === "work" ? "/projects" : "/" + id}
             aria-current={
               active === id || (active === "learning" && id === "journey")
                 ? "location"
@@ -182,6 +183,13 @@ export function Table() {
         <br className="wide" /> to inspect it, or choose a family to highlight
         it.
       </p>
+      <noscript>
+        {skills.map(([, name, , info]) => (
+          <p key={name}>
+            <b>{name}</b> {info}
+          </p>
+        ))}
+      </noscript>
       <div className="filters">
         {["All", ...families].map((c, i) => (
           <button
@@ -416,7 +424,7 @@ export function Journey() {
                   <span>{b}</span>
                 </div>
               ) : (
-                <a className="pill blue" href="#contact">
+                <a className="pill blue" href="/contact">
                   Get in touch ↗
                 </a>
               )}
@@ -435,20 +443,26 @@ export function Highlights({ motion }: { motion: boolean }) {
     const mm = gsap.matchMedia();
     if (motion)
       mm.add("(min-width: 900px) and (min-height: 600px)", () => {
-        const slide = gsap.to(el, {
-          scrollLeft: () => el.scrollWidth - el.clientWidth,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#achievements",
-            start: "top top",
-            end: "bottom bottom",
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
+        const panels = Array.from(el.querySelectorAll("article"));
+        function paint(progress: number) {
+          const n = progress * (panels.length - 1);
+          panels.forEach((panel, i) => {
+            const d = i - n;
+            panel.style.transform = `translate3d(0,${d * 92}%,${-Math.abs(d) * 250}px) rotateX(${d * 29}deg)`;
+            panel.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 0.94));
+          });
+        }
+        const st = ScrollTrigger.create({
+          trigger: "#achievements",
+          start: "top top",
+          end: "bottom bottom",
+          onUpdate: (self) => paint(self.progress),
+          onRefresh: (self) => paint(self.progress),
         });
+        paint(st.progress);
         return () => {
-          slide.scrollTrigger?.kill();
-          slide.kill();
+          st.kill();
+          panels.forEach((panel) => panel.removeAttribute("style"));
         };
       });
     return () => mm.revert();
@@ -458,13 +472,28 @@ export function Highlights({ motion }: { motion: boolean }) {
       <div>
         <small>06　──　Achievements</small>
         <h2>
-          Portfolio <i>milestones.</i>
+          Sample <i>milestones.</i>
         </h2>
         <div
           ref={rail}
           className="rail"
           tabIndex={0}
-          aria-label="Portfolio milestones"
+          aria-label="Sample milestones"
+          onKeyDown={(e) => {
+            if (
+              !motion ||
+              !["ArrowDown", "ArrowUp"].includes(e.key) ||
+              !matchMedia("(min-width:900px) and (min-height:600px)").matches
+            )
+              return;
+            e.preventDefault();
+            const section = e.currentTarget.closest("section")!;
+            window.scrollBy(
+              0,
+              ((section.offsetHeight - innerHeight) / (milestones.length - 1)) *
+                (e.key === "ArrowDown" ? 1 : -1),
+            );
+          }}
         >
           {milestones.map(([icon, title, category, info, quantity], i) => (
             <article key={title}>
@@ -476,25 +505,105 @@ export function Highlights({ motion }: { motion: boolean }) {
               <strong>{quantity}</strong>
             </article>
           ))}
-          <i>and counting…</i>
         </div>
       </div>
     </section>
   );
 }
-export function Contact() {
+const Sculpture = dynamic(() => import("./art"), { ssr: false });
+export function Contact({ motion }: { motion: boolean }) {
+  const [status, report] = useState("");
+  const [ready, enable] = useState(false);
+  const object = useRef<HTMLDivElement>(null);
+  function tilt(e: React.PointerEvent<HTMLDivElement>) {
+    if (!motion) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.transform = `rotateX(${(0.5 - (e.clientY - r.y) / r.height) * 36}deg) rotateY(${((e.clientX - r.x) / r.width - 0.5) * 48}deg)`;
+  }
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      const gl = document.createElement("canvas").getContext("webgl2");
+      enable(!!gl);
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+      observer.disconnect();
+    });
+    observer.observe(object.current!);
+    return () => observer.disconnect();
+  }, []);
   return (
     <section id="contact">
       <small>07　──　Contact</small>
-      <h2>
-        Let’s build
-        <br />
-        <span>something together.</span>
-      </h2>
+      <div className="contactLayout">
+        <div>
+          <h2>
+            Let’s build
+            <br />
+            <i>together.</i>
+          </h2>
+          <div
+            className="object"
+            aria-hidden
+            ref={object}
+            onPointerDown={tilt}
+            onPointerMove={tilt}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "touch")
+                e.currentTarget.style.transform = "";
+            }}
+          >
+            {ready ? <Sculpture /> : <div className="knot" />}
+          </div>
+        </div>
+        <form
+          onInput={() => report("")}
+          onSubmit={(e) => {
+            e.preventDefault();
+            report(
+              "Fields validated. This preview doesn’t send or store messages.",
+            );
+          }}
+        >
+          <h3>Get in touch</h3>
+          <p>Form preview only. Messages won’t be sent.</p>
+          {["Name", "Email", "Subject", "Message"].map((field, i) => (
+            <label key={field}>
+              <span>0{i + 1}</span>
+              {field}
+              {i === 3 ? (
+                <textarea
+                  required
+                  rows={3}
+                  placeholder="Tell me about your project"
+                  onInput={(e) =>
+                    e.currentTarget.setCustomValidity(
+                      e.currentTarget.value.trim() ? "" : "Enter a message.",
+                    )
+                  }
+                />
+              ) : (
+                <input
+                  required
+                  type={i === 1 ? "email" : "text"}
+                  pattern={i === 1 ? undefined : ".*\\S.*"}
+                  placeholder={
+                    ["Your name", "you@example.com", "What’s on your mind?"][i]
+                  }
+                />
+              )}
+            </label>
+          ))}
+          <button type="submit" className="blue">
+            Check message　↗
+          </button>
+          <output role="status">{status}</output>
+        </form>
+      </div>
       <Links all />
       <footer>
         {me.name}
-        <a href="#top">Back to top ↑</a>
+        <a href="/">Back to top ↑</a>
       </footer>
     </section>
   );

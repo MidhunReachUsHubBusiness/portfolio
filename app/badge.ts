@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export function useBadge(motion: boolean) {
   const rig = useRef<HTMLDivElement>(null);
@@ -9,6 +8,7 @@ export function useBadge(motion: boolean) {
     if (!motion) return;
     const node = rig.current!,
       button = node.querySelector("button")!;
+    let visible = false;
     let start: number | null = null,
       angle = -2,
       velocity = 0,
@@ -22,6 +22,7 @@ export function useBadge(motion: boolean) {
       while (left > 0) {
         const dt = Math.min(left, 1 / 120);
         const held = start !== null;
+        if (!held) goal = -1.5 + 1.4 * Math.sin(now * 0.0026);
         velocity +=
           ((goal - angle) * (held ? 330 : 68) - velocity * (held ? 31 : 5.6)) *
           dt;
@@ -31,10 +32,7 @@ export function useBadge(motion: boolean) {
       node.style.transform = `rotateZ(${angle}deg)`;
       node.style.setProperty("--tilt", angle * 0.8 + "deg");
       node.style.setProperty("--shine", 50 + angle * 3 + "%");
-      frame =
-        Math.abs(goal - angle) + Math.abs(velocity) > 0.02
-          ? requestAnimationFrame(tick)
-          : 0;
+      frame = visible ? requestAnimationFrame(tick) : 0;
     }
     function wake() {
       if (!frame) {
@@ -42,12 +40,23 @@ export function useBadge(motion: boolean) {
         frame = requestAnimationFrame(tick);
       }
     }
-    const entry = ScrollTrigger.create({
-      trigger: node,
-      start: "top 87%",
-      once: true,
-      onEnter: () => {
+    let armed = true;
+    const entry = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || entry.intersectionRatio === 0) {
+          armed = true;
+          visible = false;
+          cancelAnimationFrame(frame);
+          frame = 0;
+          return;
+        }
+        if (!armed || entry.intersectionRatio < 0.04) return;
+        visible = true;
+        armed = false;
+        gsap.killTweensOf(node);
         angle = 12;
+        velocity = 0;
+        goal = -2;
         wake();
         gsap.fromTo(
           node,
@@ -61,7 +70,9 @@ export function useBadge(motion: boolean) {
           },
         );
       },
-    });
+      { threshold: [0, 0.04] },
+    );
+    entry.observe(node.closest("section")!);
     function down(e: PointerEvent) {
       if (!e.isPrimary || e.button !== 0) return;
       dragged.current = false;
@@ -85,7 +96,7 @@ export function useBadge(motion: boolean) {
     button.addEventListener("lostpointercapture", release);
     return () => {
       cancelAnimationFrame(frame);
-      entry.kill();
+      entry.disconnect();
       gsap.killTweensOf(node);
       node.removeAttribute("style");
       dragged.current = false;

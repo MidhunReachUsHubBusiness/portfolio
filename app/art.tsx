@@ -1,30 +1,37 @@
 import { Canvas } from "@react-three/fiber";
-import { DoubleSide } from "three";
+import { useEffect, useState } from "react";
 
-export default function Art({ index }: { index: number }) {
+export default function Sculpture() {
+  const [dark, set] = useState(false);
+  useEffect(() => {
+    const root = document.querySelector("main")!;
+    const sync = () => set(root.dataset.theme === "dark");
+    const observer = new MutationObserver(sync);
+    sync();
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, []);
   return (
     <Canvas
       frameloop="demand"
       dpr={[1, 1.5]}
       camera={{ position: [0, 0, 6], fov: 40 }}
     >
-      <ambientLight intensity={1.4} />
-      <directionalLight position={[4, 6, 4]} intensity={3} />
-      <group rotation={[0.45, 0.55, index * 0.8 - 0.45]}>
-        {Array.from({ length: 19 }, (_, i) => (
-          <mesh
-            key={i}
-            position={[0, 0, (i - 9) * 0.14]}
-            rotation={[0, 0, i * (index + 1) * 0.046]}
-          >
-            <boxGeometry args={[2.2, 2.2, 0.052]} />
-            <meshStandardMaterial
-              side={DoubleSide}
-              color={i === 15 ? "#ff723c" : i % 4 === 0 ? "#eef0ff" : "#3054dc"}
-            />
-          </mesh>
-        ))}
-      </group>
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[3, 5, 2]} intensity={4} />
+      <directionalLight position={[-4, 1, -1]} intensity={6} color="#ff2948" />
+      <directionalLight position={[0, -3, 2]} intensity={2} color="#fff3de" />
+      <mesh rotation={[0.58, 0.25, -0.68]}>
+        <torusKnotGeometry args={[1.03, 0.34, 212, 36, 2, 3]} />
+        <meshStandardMaterial
+          color={dark ? "#ff344b" : "#d21136"}
+          metalness={0.35}
+          roughness={0.24}
+        />
+      </mesh>
     </Canvas>
   );
 }

@@ -18,10 +18,7 @@ for (const width of [1200, 390, 320]) {
     ).toBeTruthy();
     const theme = page.getByRole("button", { name: /Theme/ });
     await theme.click();
-    await expect(page.locator("main")).toHaveAttribute(
-      "data-theme",
-      "original",
-    );
+    await expect(page.locator("main")).toHaveAttribute("data-theme", "dark");
     await theme.click();
     if (width !== 1200)
       expect(
@@ -42,7 +39,11 @@ for (const width of [1200, 390, 320]) {
     if (width === 1200 && (await page.getByText("Motion off").count()))
       await page.getByText("Motion off").click();
     await page.getByText("Get to know me").click();
-    await page.locator(".badge").click();
+    const badge = page.locator(".badge");
+    await expect(badge).toBeInViewport();
+    await expect(page.locator(".lanyard")).toHaveCSS("opacity", "1");
+    const box = (await badge.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await expect(page.locator(".badge")).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -60,7 +61,11 @@ for (const width of [1200, 390, 320]) {
     await page.locator(".elements [aria-pressed=true]").press("Escape");
     await expect(page.locator(".inspector h3")).toHaveCount(0);
     await page.getByText("Explore selected work").click();
-    await page.waitForTimeout(500);
+    await expect
+      .poll(async () =>
+        Math.abs((await page.locator("#work").boundingBox())!.y),
+      )
+      .toBeLessThan(2);
     await page.getByLabel("Show Relay").click();
     await expect(page.locator("#work article h2")).toHaveText("Relay");
     await page.locator("summary").click();
@@ -93,13 +98,14 @@ test("Touch dragging preserves the badge face and vertical scrolling", async ({
     reducedMotion: "no-preference",
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Theme · Studio" }).waitFor();
+  await page.getByRole("button", { name: "Theme · Light" }).waitFor();
   await page.waitForLoadState("networkidle");
   if (await page.getByText("Motion off").count())
     await page.getByText("Motion off").click();
   await page.getByText("Get to know me").tap();
   const badge = page.locator(".badge");
-  await badge.scrollIntoViewIfNeeded();
+  await expect(badge).toBeInViewport();
+  await expect(page.locator(".lanyard")).toHaveCSS("opacity", "1");
   const session = await page.context().newCDPSession(page);
   async function swipe(dx: number, dy: number) {
     const box = (await badge.boundingBox())!;
