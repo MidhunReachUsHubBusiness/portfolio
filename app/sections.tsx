@@ -2,88 +2,179 @@ import { EmberIcon, type Mood } from "./ember";
 import dynamic from "next/dynamic";
 import { useBadge } from "./badge";
 import { useState, useEffect, useRef } from "react";
-import {
-  profile as me,
-  skills,
-  families,
-  learning,
-  journey,
-  milestones,
-} from "./content";
+import type {
+  AboutData,
+  ContactSettingsData,
+  PublicAchievementItem,
+  PublicEducationItem,
+  PublicExperienceItem,
+  PublicLearningItem,
+  PublicSkillCategoryItem,
+  PublicSkillItem,
+  SectionHeadersData,
+  SiteSettingsData,
+  SocialLinkItem,
+} from "@portfolio/cms";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+
 const num = (n: number) => String(n + 1).padStart(2, "0");
-export function Dock({ active }: { active: string }) {
-  const items = [
-    "About",
-    "Skills",
-    "Work",
-    "Experience",
-    "Achievements",
-    "Contact",
-  ];
+
+export function Dock({
+  active,
+  siteSettings,
+}: {
+  active: string;
+  siteSettings: SiteSettingsData;
+}) {
   if (!active) return null;
+  const dockSections = [...siteSettings.sections]
+    .filter((s) => s.isVisible && s.showInDock)
+    .sort((a, b) => a.order - b.order);
+
+  const customDock = [...siteSettings.customNavLinks]
+    .filter(
+      (l) => l.isVisible && (l.placement === "dock" || l.placement === "both"),
+    )
+    .sort((a, b) => a.order - b.order);
+
   return (
     <aside className="dock" aria-label="Section navigation">
-      {items.map((t) => {
-        const id = t === "Experience" ? "journey" : t.toLowerCase();
+      {dockSections.map((sec) => {
+        const id = sec.key === "projects" ? "work" : sec.key;
+        const href = sec.key === "projects" ? "/projects" : "/" + sec.key;
         return (
           <a
-            key={t}
-            href={id === "work" ? "/projects" : "/" + id}
+            key={sec.key}
+            href={href}
             aria-current={
               active === id || (active === "learning" && id === "journey")
                 ? "location"
                 : undefined
             }
           >
-            {t}
+            {sec.dockLabel}
           </a>
         );
       })}
+      {customDock.map((link) => (
+        <a
+          key={link.id}
+          href={link.url}
+          target={link.openInNewTab ? "_blank" : undefined}
+          rel={link.openInNewTab ? "noopener noreferrer" : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
     </aside>
   );
 }
-function Links({ all = false }) {
+
+function Links({
+  links,
+  all = false,
+}: {
+  links: SocialLinkItem[];
+  all?: boolean;
+}) {
+  const visible = [...links]
+    .filter((l) => l.isVisible && (all ? l.showInContact : l.showInAbout))
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  if (visible.length === 0) return null;
+
   return (
     <div className="outlets">
-      {Object.entries(me.links)
-        .slice(0, all ? 4 : 3)
-        .map(([label, url], i) =>
-          url ? (
-            <a href={url} key={label}>
-              {label} {i ? "↗" : "↓"}
-            </a>
-          ) : (
-            <span
-              key={label}
-              title="Link pending"
-              aria-label={label + " pending"}
-            >
-              {label} <sup>soon</sup>
-            </span>
-          ),
-        )}
+      {visible.map((link) =>
+        !link.comingSoon && link.url ? (
+          <a
+            href={link.url}
+            key={link.id}
+            target={link.openInNewTab ? "_blank" : undefined}
+            rel={link.openInNewTab ? "noopener noreferrer" : undefined}
+          >
+            {link.label} {link.kind === "resume" ? "↓" : "↗"}
+          </a>
+        ) : (
+          <span
+            key={link.id}
+            title="Link pending"
+            aria-label={link.label + " pending"}
+          >
+            {link.label} <sup>soon</sup>
+          </span>
+        ),
+      )}
     </div>
   );
 }
-export function About({ motion }: { motion: boolean }) {
+
+export function About({
+  motion,
+  about,
+  socialLinks,
+}: {
+  motion: boolean;
+  about: AboutData;
+  socialLinks: SocialLinkItem[];
+}) {
   const { rig, dragged } = useBadge(motion);
   const [flip, set] = useState(false);
+
+  const visibleParagraphs = about.content.paragraphs.filter((p) => p.isVisible);
+  const visibleFacts = [...about.quickFacts]
+    .filter((f) => f.isVisible)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const resolvedCardPhoto = about.idCard.useProfilePhoto
+    ? about.idCard.profilePhotoUrl ||
+      about.personal.profileImageUrl ||
+      about.idCard.avatarImageUrl ||
+      about.personal.avatarUrl
+    : "";
+
+  const frontMeta: Array<[string, string]> = [
+    ["ID No.", about.idCard.developerIdNumber],
+    ["Area", about.idCard.areaOfExpertise],
+    ["Edition", about.idCard.editionNumber],
+    ...about.idCard.frontExtraMeta.map(
+      (m) => [m.label, m.value] as [string, string],
+    ),
+  ];
+
+  const backItems = about.idCard.backUseQuickFacts
+    ? visibleFacts.map((f) => ({ id: f.id, label: f.label, value: f.value }))
+    : about.idCard.backItems;
+
   return (
     <section id="about">
       <div className="intro">
-        <small>01　──　About</small>
+        <small>
+          {about.content.sectionNumber}　──　{about.content.sectionLabel}
+        </small>
         <h2>
-          Hi, I’m <i>Midhun.</i>
+          {about.content.greetingText} <i>{about.content.highlightedName}</i>
         </h2>
-        <p>{me.intro}</p>
-        <p>{me.focus}</p>
-        <Links />
+        {visibleParagraphs.map((para) => (
+          <p key={para.id}>
+            {para.isHighlighted ? <strong>{para.text}</strong> : para.text}
+          </p>
+        ))}
+        {about.content.highlightedText && (
+          <p>
+            <strong>{about.content.highlightedText}</strong>
+          </p>
+        )}
+        {about.content.closingStatement && (
+          <p>{about.content.closingStatement}</p>
+        )}
+        <Links links={socialLinks} />
       </div>
+
       <div className="lanyard" ref={rig}>
         <div className="strap" aria-hidden>
-          M · M
+          {about.idCard.lanyardText}
         </div>
         <button
           className="badge"
@@ -96,22 +187,30 @@ export function About({ motion }: { motion: boolean }) {
         >
           <span className="face" aria-hidden={flip}>
             <span className="idHead">
-              <b>MM</b>
+              {about.idCard.headerLogoUrl ? (
+                <img
+                  src={about.idCard.headerLogoUrl}
+                  alt=""
+                  className="idLogo"
+                />
+              ) : (
+                <b>{about.idCard.headerInitials}</b>
+              )}
               <span>
-                Developer ID
+                {about.idCard.cardTitle}
                 <br />
-                <em>Portfolio · 02</em>
+                <em>{about.idCard.cardSubtitle}</em>
               </span>
             </span>
-            {me.photo ? <img src={me.photo} alt="" /> : <strong>MM</strong>}
-            <b>{me.name}</b>
-            <span>{me.role}</span>
+            {resolvedCardPhoto ? (
+              <img src={resolvedCardPhoto} alt={about.idCard.fullName} />
+            ) : (
+              <strong>{about.idCard.initialsFallback}</strong>
+            )}
+            <b>{about.idCard.fullName}</b>
+            <span>{about.idCard.professionalDesignation}</span>
             <span className="meta">
-              {[
-                ["ID No.", "MM–001"],
-                ["Area", "Web"],
-                ["Edition", "02"],
-              ].map(([k, v]) => (
+              {frontMeta.slice(0, 4).map(([k, v]) => (
                 <span key={k}>
                   <small>{k}</small>
                   {v}
@@ -119,74 +218,125 @@ export function About({ motion }: { motion: boolean }) {
               ))}
             </span>
             <span className="barcode">
-              <em />↻
+              {about.idCard.showBarcode ? (
+                <em aria-label={about.idCard.barcodeValue} />
+              ) : (
+                <span />
+              )}
+              ↻
             </span>
           </span>
           <span className="face reverse" aria-hidden={!flip}>
-            <b>My toolkit</b>
-            {me.facts.map(([k, v], i) => (
-              <span key={k}>
+            <b>{about.idCard.backTitle}</b>
+            {backItems.map((item, i) => (
+              <span key={item.id}>
                 <em>{num(i)}</em>
                 <span>
-                  {v}
-                  <small>{k}</small>
+                  {item.value}
+                  <small>{item.label}</small>
                 </span>
               </span>
             ))}
-            <i>Midhun</i>↻
+            {about.idCard.backExtraText && (
+              <small>{about.idCard.backExtraText}</small>
+            )}
+            <i>{about.idCard.backSignature}</i>↻
           </span>
         </button>
       </div>
+
       <div className="facts">
-        <small>Quick facts</small>
-        {me.facts.map(([k, v]) => (
-          <div key={k}>
-            {k}
-            <b>{v}</b>
+        <small>{about.quickFactsHeading}</small>
+        {visibleFacts.map((fact) => (
+          <div key={fact.id}>
+            {fact.label}
+            <b>{fact.value}</b>
           </div>
         ))}
-        <i>“{me.quote}”</i>
+        {about.content.personalQuote && <i>“{about.content.personalQuote}”</i>}
       </div>
     </section>
   );
 }
-export function Table() {
-  const [filter, F] = useState(-1),
-    [picked, P] = useState<number | null>(null),
-    [over, H] = useState<number | null>(null);
-  const active = over ?? picked,
-    s = active === null ? null : skills[active];
+
+export function Table({
+  skills,
+  categories,
+  headers,
+}: {
+  skills: PublicSkillItem[];
+  categories: PublicSkillCategoryItem[];
+  headers: SectionHeadersData;
+}) {
+  const [filter, F] = useState(-1);
+  const [picked, P] = useState<number | null>(null);
+  const [over, H] = useState<number | null>(null);
+
+  const visibleCats = [...categories]
+    .filter((c) => c.isVisible)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const catIndexMap = new Map<string, number>();
+  visibleCats.forEach((c, idx) => catIndexMap.set(c.slug, idx));
+
+  const visibleSkills = skills.filter((s) => s.isVisible);
+  const active = over ?? picked;
+  const s =
+    active !== null && active >= 0 && active < visibleSkills.length
+      ? visibleSkills[active]
+      : null;
+  const activeCatIndex = s ? (catIndexMap.get(s.categorySlug) ?? 0) : 0;
+  const activeCat = s
+    ? visibleCats[activeCatIndex]
+    : undefined;
+
   return (
     <section id="skills">
-      <small>02　──　Skills</small>
+      <small>{headers.skillsEyebrow}</small>
       <h2>
-        The periodic table <i>of my stack.</i>
+        {headers.skillsHeadingPrefix} <i>{headers.skillsHeadingHighlight}</i>
       </h2>
       <p>
-        32 tools and concepts in six families. Hover or tap an element
-        <br className="wide" /> to inspect it, or choose a family to highlight
-        it.
+        {headers.skillsSubtitleLine1}
+        <br className="wide" /> {headers.skillsSubtitleLine2}
       </p>
       <noscript>
-        {skills.map(([, name, , info]) => (
-          <p key={name}>
-            <b>{name}</b> {info}
+        {visibleSkills.map((sk) => (
+          <p key={sk.id}>
+            <b>{sk.name}</b> {sk.description}
           </p>
         ))}
       </noscript>
       <div className="filters">
-        {["All", ...families].map((c, i) => (
+        <button
+          className="family f-1"
+          aria-pressed={filter === -1}
+          onClick={() => {
+            F(-1);
+            P(null);
+            H(null);
+          }}
+        >
+          {headers.skillsAllFilterLabel || "All"}
+        </button>
+        {visibleCats.map((c, i) => (
           <button
-            className={"family f" + (i - 1)}
-            key={c}
-            aria-pressed={filter === i - 1}
+            className={"family f" + (c.badgeShapeIndex ?? i % 6)}
+            style={
+              {
+                "--c": c.colorHex,
+                "--fg": c.textColorHex,
+              } as React.CSSProperties
+            }
+            key={c.id}
+            aria-pressed={filter === i}
             onClick={() => {
-              F(filter === i - 1 ? -1 : i - 1);
+              F(filter === i ? -1 : i);
               P(null);
               H(null);
             }}
           >
-            {c}
+            {c.name}
           </button>
         ))}
       </div>
@@ -199,54 +349,97 @@ export function Table() {
               H(null);
               return;
             }
-            const shift: Record<string, number> = {
-              ArrowLeft: -1,
-              ArrowRight: 1,
-              ArrowUp: -8,
-              ArrowDown: 8,
+            const dirMap: Record<string, [number, number]> = {
+              ArrowLeft: [0, -1],
+              ArrowRight: [0, 1],
+              ArrowUp: [-1, 0],
+              ArrowDown: [1, 0],
             };
-            const step = shift[e.key];
-            if (!step) return;
-            const cells = Array.from(
-              e.currentTarget.querySelectorAll("button"),
-            );
-            let n = cells.indexOf(e.target as HTMLButtonElement) + step;
+            const dir = dirMap[e.key];
+            if (!dir) return;
+            const currentBtn = e.target as HTMLButtonElement;
+            const curRow = Number(currentBtn.dataset.row || 0);
+            const curCol = Number(currentBtn.dataset.col || 0);
+            if (!curRow || !curCol) return;
             e.preventDefault();
-            while (cells[n]?.disabled) n += step;
-            cells[n]?.focus();
+
+            const cells = Array.from(
+              e.currentTarget.querySelectorAll<HTMLButtonElement>("button"),
+            ).filter((b) => !b.disabled);
+
+            const [dr, dc] = dir;
+            let best: HTMLButtonElement | undefined;
+            let bestDist = Infinity;
+            for (const btn of cells) {
+              const r = Number(btn.dataset.row || 0);
+              const c = Number(btn.dataset.col || 0);
+              if (dr !== 0) {
+                if (Math.sign(r - curRow) !== dr) continue;
+                const dist = Math.abs(r - curRow) * 100 + Math.abs(c - curCol);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  best = btn;
+                }
+              } else {
+                if (r === curRow && Math.sign(c - curCol) === dc) {
+                  const dist = Math.abs(c - curCol);
+                  if (dist < bestDist) {
+                    bestDist = dist;
+                    best = btn;
+                  }
+                }
+              }
+            }
+            if (!best && dc !== 0) {
+              // Wrap sequentially along linear order when moving horizontally
+              const idx = cells.indexOf(currentBtn);
+              best = cells[idx + dc];
+            }
+            best?.focus();
           }}
         >
-          {skills.map(([symbol, name, f], i) => (
-            <button
-              style={{
-                gridColumn: (i % 8) + 1,
-                gridRow: Math.floor(i / 8) + 1,
-              }}
-              className={"f" + f}
-              key={name}
-              aria-label={name}
-              aria-controls="skill-info"
-              aria-pressed={picked === i}
-              disabled={filter !== -1 && filter !== f}
-              onPointerEnter={(e) => {
-                if (e.pointerType === "mouse" && !e.currentTarget.disabled)
-                  H(i);
-              }}
-              onPointerLeave={(e) => {
-                if (!e.currentTarget.matches(":focus-visible")) H(null);
-              }}
-              onFocus={() => H(i)}
-              onBlur={() => H(null)}
-              onClick={() => {
-                H(null);
-                P(picked === i ? null : i);
-              }}
-            >
-              <sup>{num(i)}</sup>
-              <b>{symbol}</b>
-              <span>{name}</span>
-            </button>
-          ))}
+          {visibleSkills.map((sk, i) => {
+            const famIdx = catIndexMap.get(sk.categorySlug) ?? 0;
+            const cat = visibleCats[famIdx];
+            const shapeIdx = cat?.badgeShapeIndex ?? famIdx % 6;
+            return (
+              <button
+                style={
+                  {
+                    gridColumn: sk.gridColumn,
+                    gridRow: sk.gridRow,
+                    "--c": cat?.colorHex,
+                    "--fg": cat?.textColorHex,
+                  } as React.CSSProperties
+                }
+                data-row={sk.gridRow}
+                data-col={sk.gridColumn}
+                className={"f" + shapeIdx}
+                key={sk.id}
+                aria-label={sk.name}
+                aria-controls="skill-info"
+                aria-pressed={picked === i}
+                disabled={filter !== -1 && filter !== famIdx}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse" && !e.currentTarget.disabled)
+                    H(i);
+                }}
+                onPointerLeave={(e) => {
+                  if (!e.currentTarget.matches(":focus-visible")) H(null);
+                }}
+                onFocus={() => H(i)}
+                onBlur={() => H(null)}
+                onClick={() => {
+                  H(null);
+                  P(picked === i ? null : i);
+                }}
+              >
+                <sup>{String(sk.skillNumber ?? i + 1).padStart(2, "0")}</sup>
+                <b>{sk.symbol}</b>
+                <span>{sk.name}</span>
+              </button>
+            );
+          })}
         </div>
         <article
           aria-live="polite"
@@ -255,8 +448,8 @@ export function Table() {
           className="inspector"
         >
           {s ? (
-            <div key={s[1]}>
-              <div className={"mark f" + s[2]}>
+            <div key={s.id}>
+              <div className={"mark f" + (activeCat?.badgeShapeIndex ?? activeCatIndex % 6)}>
                 <svg viewBox="0 0 100 100" aria-hidden>
                   {
                     [
@@ -327,21 +520,44 @@ export function Table() {
                         <path fill="#3657d2" d="M50 52 94 74 50 99 6 74Z" />
                       </g>,
                       <path key="ship" fill="#162650" d="M50 0 100 90H0Z" />,
-                    ][s[2]]
+                    ][(activeCat?.badgeShapeIndex ?? activeCatIndex % 6) % 6]
                   }
                 </svg>
-                <b>{s[0]}</b>
+                <b>{s.symbol}</b>
               </div>
-              <h3>{s[1]}</h3>
+              <h3>{s.name}</h3>
               <small>
-                {families[s[2]]} {active === picked ? " · Pinned" : ""}
+                {activeCat?.name || s.categorySlug}{" "}
+                {active === picked ? " · Pinned" : ""}
               </small>
-              <p>{s[3]}</p>
+              <p>{s.description}</p>
+              {s.technologyDetails && <p>{s.technologyDetails}</p>}
+              {(s.experienceLevel || s.yearsOfExperience) && (
+                <small style={{ display: "block", marginTop: 8 }}>
+                  {[s.experienceLevel, s.yearsOfExperience]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              )}
+              {s.docsUrl && (
+                <p style={{ marginTop: 8 }}>
+                  <a
+                    href={s.docsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Official docs ↗
+                  </a>
+                </p>
+              )}
             </div>
           ) : (
             <div>
               <b>↖</b>
-              <p>Choose an element to see its details</p>
+              <p>
+                {headers.skillsEmptyInspectorText ||
+                  "Choose an element to see its details"}
+              </p>
             </div>
           )}
         </article>
@@ -349,28 +565,38 @@ export function Table() {
     </section>
   );
 }
-export function Learning() {
+
+export function Learning({
+  items,
+  headers,
+}: {
+  items: PublicLearningItem[];
+  headers: SectionHeadersData;
+}) {
   const [selected, set] = useState(0);
+  const visible = items.filter((l) => l.isVisible);
+  const safeSelected = visible.length > 0 ? Math.min(selected, visible.length - 1) : 0;
+
   return (
     <section id="learning">
       <div>
-        <small>04　──　Learning</small>
+        <small>{headers.learningEyebrow}</small>
         <h2>
-          Always
+          {headers.learningHeadingLine1}
           <br />
-          <i>learning.</i>
+          <i>{headers.learningHeadingHighlight}</i>
         </h2>
         <p>
-          Eight topics behind the build.
+          {headers.learningSubtitleLine1}
           <br />
-          Certifications pending confirmation.
+          {headers.learningSubtitleLine2}
         </p>
       </div>
       <div>
-        {learning.map(([t, v], i) => (
+        {visible.map((item, i) => (
           <button
-            key={t}
-            aria-pressed={i === selected}
+            key={item.id}
+            aria-pressed={i === safeSelected}
             onPointerEnter={(e) => {
               if (e.pointerType === "mouse") set(i);
             }}
@@ -379,8 +605,12 @@ export function Learning() {
           >
             <span>{num(i)}</span>
             <span>
-              {t}
-              <em>{v}</em>
+              {item.title}
+              <em>
+                {item.technology}
+                {item.courseName ? ` · ${item.courseName}` : ""}
+                {item.platform ? ` (${item.platform})` : ""}
+              </em>
             </span>
           </button>
         ))}
@@ -388,49 +618,138 @@ export function Learning() {
     </section>
   );
 }
-export function Journey() {
+
+export function Journey({
+  experiences,
+  education,
+  headers,
+}: {
+  experiences: PublicExperienceItem[];
+  education: PublicEducationItem[];
+  headers: SectionHeadersData;
+}) {
+  type TimelineEntry = {
+    id: string;
+    year: string;
+    kind: string;
+    title: string;
+    body: string;
+    tags: string[];
+    order: number;
+    isCta?: boolean;
+    ctaLabel?: string;
+    ctaUrl?: string;
+  };
+
+  const merged: TimelineEntry[] = [
+    ...education
+      .filter((e) => e.isVisible)
+      .map((edu) => ({
+        id: "edu-" + edu.id,
+        year: edu.yearLabel || edu.endDate || edu.startDate || "YYYY",
+        kind: "Education",
+        title: edu.degree,
+        body: edu.description || edu.qualification,
+        tags: [
+          edu.institutionName,
+          edu.fieldOfStudy,
+          edu.grade,
+        ].filter(Boolean),
+        order: edu.displayOrder,
+      })),
+    ...experiences
+      .filter((ex) => ex.isVisible)
+      .map((exp) => ({
+        id: "exp-" + exp.id,
+        year:
+          exp.yearLabel ||
+          (exp.isCurrent ? "Present" : exp.endDate || exp.startDate || "YYYY"),
+        kind: "Experience",
+        title: exp.position,
+        body: exp.shortDescription || exp.detailedDescription,
+        tags:
+          exp.technologies.length > 0
+            ? exp.technologies
+            : [exp.companyName, exp.location].filter(Boolean),
+        order: exp.displayOrder,
+      })),
+  ].sort((a, b) => a.order - b.order);
+
+  if (headers.journeyCtaVisible) {
+    merged.push({
+      id: "journey-cta",
+      year: headers.journeyCtaYear || "Next",
+      kind: headers.journeyCtaKind || "Contact",
+      title: headers.journeyCtaTitle || "Your team",
+      body: headers.journeyCtaBody || "Have something in mind?",
+      tags: [],
+      order: 99999,
+      isCta: true,
+      ctaLabel: headers.journeyCtaButtonLabel || "Get in touch ↗",
+      ctaUrl: headers.journeyCtaButtonUrl || "/contact",
+    });
+  }
+
   return (
     <section id="journey">
-      <small>05　──　Experience</small>
+      <small>{headers.journeyEyebrow}</small>
       <h2>
-        Education &amp; <i>experience.</i>
+        {headers.journeyHeadingPrefix}{" "}
+        <i>{headers.journeyHeadingHighlight}</i>
       </h2>
       <div className="spine">
-        {journey.map(([year, kind, title, body, a, b], i) => (
-          <div className="event" key={title}>
+        {merged.map((entry) => (
+          <div className="event" key={entry.id}>
             <article>
-              <small>{kind}</small>
-              <h3>{title}</h3>
-              <p>{body}</p>
-              {a ? (
-                <div>
-                  <span>{a}</span>
-                  <span>{b}</span>
-                </div>
-              ) : (
-                <a className="pill blue" href="/contact">
-                  Get in touch ↗
+              <small>{entry.kind}</small>
+              <h3>{entry.title}</h3>
+              <p>{entry.body}</p>
+              {entry.isCta ? (
+                <a
+                  className="pill blue"
+                  href={entry.ctaUrl || "/contact"}
+                >
+                  {entry.ctaLabel || "Get in touch ↗"}
                 </a>
+              ) : (
+                <div>
+                  {entry.tags.map((tag, idx) => (
+                    <span key={tag + idx}>{tag}</span>
+                  ))}
+                </div>
               )}
             </article>
-            <strong>{year}</strong>
+            <strong>{entry.year}</strong>
           </div>
         ))}
       </div>
     </section>
   );
 }
-export function Highlights({ motion }: { motion: boolean }) {
+
+export function Highlights({
+  motion,
+  achievements,
+  headers,
+}: {
+  motion: boolean;
+  achievements: PublicAchievementItem[];
+  headers: SectionHeadersData;
+}) {
   const rail = useRef<HTMLDivElement>(null);
+  const visible = achievements.filter((a) => a.isVisible);
+
   useEffect(() => {
-    const el = rail.current!;
+    const el = rail.current;
+    if (!el || visible.length <= 1) return;
     const mm = gsap.matchMedia();
     if (motion)
       mm.add("(min-width: 900px) and (min-height: 600px)", () => {
         const panels = Array.from(el.querySelectorAll("article"));
+        if (panels.length <= 1) return;
         function paint(progress: number) {
           const n = progress * (panels.length - 1);
-          el.parentElement?.style.setProperty(
+          el?.parentElement?.style.setProperty(
             "--peek",
             String(Math.sin(progress * Math.PI * 2)),
           );
@@ -458,13 +777,17 @@ export function Highlights({ motion }: { motion: boolean }) {
         };
       });
     return () => mm.revert();
-  }, [motion]);
+  }, [motion, visible.length]);
+
+  const totalPad = String(visible.length).padStart(2, "0");
+
   return (
-    <section id="achievements" className={motion ? "auto" : ""}>
+    <section id="achievements" className={motion && visible.length > 1 ? "auto" : ""}>
       <div>
-        <small>06　──　Achievements</small>
+        <small>{headers.achievementsEyebrow}</small>
         <h2>
-          Sample <i>milestones.</i>
+          {headers.achievementsHeadingPrefix}{" "}
+          <i>{headers.achievementsHeadingHighlight}</i>
           <span className="peek" aria-hidden>
             <EmberIcon mood="name" />
           </span>
@@ -473,10 +796,11 @@ export function Highlights({ motion }: { motion: boolean }) {
           ref={rail}
           className="rail"
           tabIndex={0}
-          aria-label="Sample milestones"
+          aria-label="Milestones"
           onKeyDown={(e) => {
             if (
               !motion ||
+              visible.length <= 1 ||
               !["ArrowDown", "ArrowUp"].includes(e.key) ||
               !matchMedia("(min-width:900px) and (min-height:600px)").matches
             )
@@ -485,13 +809,13 @@ export function Highlights({ motion }: { motion: boolean }) {
             const section = e.currentTarget.closest("section")!;
             window.scrollBy(
               0,
-              ((section.offsetHeight - innerHeight) / (milestones.length - 1)) *
+              ((section.offsetHeight - innerHeight) / (visible.length - 1)) *
                 (e.key === "ArrowDown" ? 1 : -1),
             );
           }}
         >
-          {milestones.map(([icon, title, category, info, quantity], i) => (
-            <article key={title}>
+          {visible.map((item, i) => (
+            <article key={item.id}>
               <span className="relief" aria-hidden="true">
                 {Array.from({ length: 8 }, (_, j) => (
                   <span
@@ -500,12 +824,17 @@ export function Highlights({ motion }: { motion: boolean }) {
                   />
                 ))}
               </span>
-              <em>{icon}</em>
-              <small>{num(i)} / 06</small>
-              <b>{title}</b>
-              <small>{category}</small>
-              <p>{info}</p>
-              <strong>{quantity}</strong>
+              <em>{item.icon || "★"}</em>
+              <small>
+                {num(i)} / {totalPad}
+              </small>
+              <b>{item.title}</b>
+              <small>{item.shortTitle || item.category}</small>
+              <p>{item.description}</p>
+              <strong>
+                {item.numericalValue}
+                {item.numericalSuffix}
+              </strong>
             </article>
           ))}
         </div>
@@ -513,8 +842,24 @@ export function Highlights({ motion }: { motion: boolean }) {
     </section>
   );
 }
+
 const Sculpture = dynamic(() => import("./art"), { ssr: false });
-export function Contact({ motion }: { motion: boolean }) {
+
+export function Contact({
+  motion,
+  contact,
+  socialLinks,
+  footerText,
+  copyrightText,
+  backToTopLabel,
+}: {
+  motion: boolean;
+  contact: ContactSettingsData;
+  socialLinks: SocialLinkItem[];
+  footerText: string;
+  copyrightText: string;
+  backToTopLabel: string;
+}) {
   const [status, report] = useState("");
   const [ready, enable] = useState(false);
   const object = useRef<HTMLDivElement>(null);
@@ -522,19 +867,38 @@ export function Contact({ motion }: { motion: boolean }) {
   const [mood, react] = useState<Mood>("idle");
   const [beat, pulse] = useState(0);
   const [invalid, warn] = useState(-1);
+
   const fields = ["name", "email", "subject", "message"] as const;
-  const errors = [
-    "Please enter your name.",
-    "Please enter a valid email address.",
-    "Please enter a subject.",
-    "Please enter a message.",
+  const fieldDefs = [
+    {
+      label: contact.nameLabel,
+      placeholder: contact.namePlaceholder,
+      error: contact.nameError,
+    },
+    {
+      label: contact.emailLabel,
+      placeholder: contact.emailPlaceholder,
+      error: contact.emailError,
+    },
+    {
+      label: contact.subjectLabel,
+      placeholder: contact.subjectPlaceholder,
+      error: contact.subjectError,
+    },
+    {
+      label: contact.messageLabel,
+      placeholder: contact.messagePlaceholder,
+      error: contact.messageError,
+    },
   ];
+
   function engage(i: number) {
     warn(-1);
     report("");
     react(fields[i]);
     pulse((n) => n + 1);
   }
+
   function check(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const controls = Array.from(
@@ -548,9 +912,7 @@ export function Contact({ motion }: { motion: boolean }) {
     if (i >= 0) controls[i].focus();
     warn(i);
     report(
-      i < 0
-        ? "Fields validated. This preview doesn’t send or store messages."
-        : errors[i],
+      i < 0 ? contact.completionMessage : fieldDefs[i].error,
     );
     react(i < 0 ? "happy" : i === 0 ? "sad" : i === 1 ? "angry" : "puzzled");
     pulse((n) => n + 1);
@@ -576,9 +938,11 @@ export function Contact({ motion }: { motion: boolean }) {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+
   useEffect(() => {
     if (!motion) return;
-    const form = document.querySelector("#contact form")!;
+    const form = document.querySelector("#contact form");
+    if (!form) return;
     const tween = gsap.fromTo(
       form,
       { y: 32, opacity: 0.12, rotationX: -8 },
@@ -600,16 +964,22 @@ export function Contact({ motion }: { motion: boolean }) {
       tween.revert();
     };
   }, [motion]);
+
   return (
     <section id="contact">
-      <small>07　──　Contact</small>
+      <small>
+        {contact.sectionNumber}　──　{contact.sectionLabel}
+      </small>
       <div className="contactLayout">
         <div>
           <h2>
-            Let’s build
+            {contact.sectionTitle}
             <br />
-            <i>together.</i>
+            <i>{contact.highlightedTitle}</i>
           </h2>
+          {contact.supportingDescription && (
+            <p>{contact.supportingDescription}</p>
+          )}
           <div
             className="object"
             data-mood={mood}
@@ -634,25 +1004,28 @@ export function Contact({ motion }: { motion: boolean }) {
           </div>
         )}
         <form noValidate autoComplete="off" onSubmit={check}>
-          <h3>Get in touch</h3>
-          <p>Form preview only. Messages won’t be sent.</p>
-          {["Name", "Email", "Subject", "Message"].map((field, i) => (
+          <h3>{contact.formHeading}</h3>
+          <p>{contact.formSubheading}</p>
+          {contact.contactInstructions && (
+            <p>{contact.contactInstructions}</p>
+          )}
+          {fieldDefs.map((field, i) => (
             <label
-              key={field}
+              key={field.label + i}
               onFocus={() => {
                 if (i !== invalid) engage(i);
               }}
               onInput={() => engage(i)}
             >
               <span>0{i + 1}</span>
-              {field}
+              {field.label}
               {i === 3 ? (
                 <textarea
                   aria-invalid={invalid === i}
                   aria-describedby={invalid === i ? "form-status" : undefined}
                   required
                   rows={3}
-                  placeholder="Tell me about your project"
+                  placeholder={field.placeholder}
                   onInput={(e) =>
                     e.currentTarget.setCustomValidity(
                       e.currentTarget.value.trim() ? "" : "Enter a message.",
@@ -666,25 +1039,26 @@ export function Contact({ motion }: { motion: boolean }) {
                   required
                   type={i === 1 ? "email" : "text"}
                   pattern={i === 1 ? undefined : ".*\\S.*"}
-                  placeholder={
-                    ["Your name", "you@example.com", "What’s on your mind?"][i]
-                  }
+                  placeholder={field.placeholder}
                 />
               )}
             </label>
           ))}
           <button type="submit" className="blue">
-            Check message　↗
+            {contact.submitButtonText}
           </button>
           <output id="form-status" aria-live="polite" role="status">
             {status}
           </output>
         </form>
       </div>
-      <Links all />
+      {contact.showSocialLinks && <Links links={socialLinks} all />}
       <footer>
-        {me.name}
-        <a href="/">Back to top ↑</a>
+        <span>
+          {footerText}
+          {copyrightText ? ` · ${copyrightText}` : ""}
+        </span>
+        <a href="/">{backToTopLabel}</a>
       </footer>
     </section>
   );

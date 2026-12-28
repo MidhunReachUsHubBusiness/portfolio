@@ -1,17 +1,23 @@
+import type { PublicProjectItem } from "@portfolio/cms";
 import { bindRefraction } from "./water";
-import { projects } from "./content";
 
-// A texture is built once per demo. Project vertical mesh strips onto a
+// A texture is built once per project. Project vertical mesh strips onto a
 // cylindrical surface and displace each edge independently with scroll speed.
 export function ribbon(
   stage: HTMLElement,
   motion: boolean,
   move: (n: number) => void,
+  projects: PublicProjectItem[],
 ) {
-  const canvas = stage.querySelector("canvas")!,
-    ctx = canvas.getContext("2d");
+  const canvas = stage.querySelector("canvas");
+  const ctx = canvas?.getContext("2d");
   const buttons = Array.from(stage.querySelectorAll("button"));
-  if (!ctx) return;
+  if (!canvas || !ctx || projects.length === 0 || buttons.length === 0) {
+    return {
+      update() {},
+      destroy() {},
+    };
+  }
   const count = buttons.length;
   let width = 0,
     height = 0,
@@ -23,21 +29,33 @@ export function ribbon(
     frame = 0,
     last = 0,
     dead = false;
+
   function request() {
     if (!dead && !frame) frame = requestAnimationFrame(draw);
   }
   const lens = bindRefraction(canvas, request);
+
   const maps = projects.map((p) => {
     const tex = document.createElement("canvas");
     tex.width = 1100;
     tex.height = 740;
-    const g = tex.getContext("2d")!,
-      img = new Image();
-    img.onload = () => {
+    const g = tex.getContext("2d")!;
+
+    const drawOverlay = (img?: HTMLImageElement) => {
+      g.clearRect(0, 0, 1100, 740);
+      g.save();
       g.beginPath();
       g.roundRect(0, 0, 1100, 740, 44);
       g.clip();
-      g.drawImage(img, 0, 0, 1100, 740);
+      if (img) {
+        g.drawImage(img, 0, 0, 1100, 740);
+      } else {
+        const bg = g.createLinearGradient(0, 0, 1100, 740);
+        bg.addColorStop(0, "#1c1a20");
+        bg.addColorStop(1, "#3a121d");
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 1100, 740);
+      }
       const shade = g.createLinearGradient(0, 420, 0, 740);
       shade.addColorStop(0, "transparent");
       shade.addColorStop(1, "#06070bf5");
@@ -47,7 +65,7 @@ export function ribbon(
       g.font = "600 50px sans-serif";
       g.fillText(p.title, 52, 645);
       g.font = "24px sans-serif";
-      g.fillText(p.kind, 54, 690);
+      g.fillText(p.category, 54, 690);
       g.fillStyle = "#101014";
       g.beginPath();
       g.arc(1006, 646, 50, 0, Math.PI * 2);
@@ -55,24 +73,40 @@ export function ribbon(
       g.fillStyle = "white";
       g.fillRect(986, 644, 40, 4);
       g.fillRect(1004, 626, 4, 40);
+      g.restore();
       request();
     };
-    img.src = "/demos/" + p.art + ".jpg";
+
+    const src =
+      p.thumbnailImageUrl ||
+      p.coverImageUrl ||
+      (p.artKey ? "/demos/" + p.artKey + ".jpg" : "");
+
+    if (src) {
+      const img = new Image();
+      img.onload = () => drawOverlay(img);
+      img.onerror = () => drawOverlay();
+      img.src = src;
+    } else {
+      drawOverlay();
+    }
     return tex;
   });
+
   function resize() {
     width = stage.clientWidth;
     height = stage.clientHeight;
     card = Math.min(width * (width < 700 ? 0.77 : 0.436), height * 1.25);
     const ratio = Math.min(devicePixelRatio, 1.6);
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
+    canvas!.width = width * ratio;
+    canvas!.height = height * ratio;
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
     request();
   }
   const observer = new ResizeObserver(resize);
   observer.observe(stage);
   resize();
+
   function draw(now: number) {
     frame = 0;
     const dt = Math.min(48, Math.max(1, now - last));
@@ -90,8 +124,7 @@ export function ribbon(
     const snap = (x: number) => Math.round(x * density) / density;
     ctx!.clearRect(0, 0, width, height);
     maps.forEach((tex, i) => {
-      // Wrap beyond the viewport so neighbors flank the first and last demo.
-      const d = i - pos - count * Math.round((i - pos) / count);
+      const d = count === 1 ? 0 : i - pos - count * Math.round((i - pos) / count);
       const project = (u: number) => card * 1.48 * Math.tanh(u / 1.48);
       const left = width / 2 + project(d - 0.476),
         right = width / 2 + project(d + 0.476);
@@ -119,8 +152,6 @@ export function ribbon(
           height / 2 -
           size / 2 +
           h * (0.055 * (1 - depth) + 0.103 * speed * Math.sin(wave));
-        // Refract only the rows near the moving water, leaving the label
-        // and plus button at the bottom of the texture undisturbed.
         if (
           lens.draw(
             ctx!,
@@ -149,12 +180,13 @@ export function ribbon(
     });
     if (Math.abs(diff) > 0.0003 || Math.abs(speed) > 0.001) request();
   }
+
   let start = 0,
     base = 0,
     drag = false,
     suppress = false;
   function down(e: PointerEvent) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || count <= 1) return;
     start = e.clientX;
     base = goal;
     drag = true;
@@ -179,7 +211,7 @@ export function ribbon(
     }
   }
   function wheel(e: WheelEvent) {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey)
+    if (count > 1 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && !e.ctrlKey)
       move(Math.max(0, Math.min(count - 1, goal + e.deltaX / card)));
   }
   stage.addEventListener("pointerdown", down);
