@@ -57,20 +57,22 @@ export function useSingletonEditor<T>(type: string) {
     (updater: T | ((prev: T) => T)) => {
       setFormState((prev) => {
         if (!prev) return prev;
-        const next =
-          typeof updater === "function"
-            ? (updater as (p: T) => T)(prev)
-            : updater;
-        setDirty(JSON.stringify(next) !== baselineRef.current);
-        return next;
+        return typeof updater === "function"
+          ? (updater as (p: T) => T)(prev)
+          : updater;
       });
     },
-    [setDirty],
+    [],
   );
 
   const isDirty = Boolean(
     form && JSON.stringify(form) !== baselineRef.current,
   );
+
+  // React may run form updaters during render. Notify Providers after commit.
+  useEffect(() => {
+    setDirty(isDirty);
+  }, [isDirty, setDirty]);
 
   const submit = useCallback(
     async (mode: "draft" | "publish", silent = false) => {

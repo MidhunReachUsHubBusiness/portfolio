@@ -93,7 +93,7 @@ export function ProjectEditor({ projectId }: { projectId?: string }) {
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [record, setRecord] = useState<ProjectApiRecord | null>(null);
-  const [form, setFormState] = useState<ProjectData>(EMPTY_PROJECT);
+  const [form, setForm] = useState<ProjectData>(EMPTY_PROJECT);
   const [slugLocked, setSlugLocked] = useState(!isNew);
   const [newTag, setNewTag] = useState("");
   const [newFeature, setNewFeature] = useState("");
@@ -111,7 +111,7 @@ export function ProjectEditor({ projectId }: { projectId?: string }) {
       };
       if (!res.ok || !json.item) throw new Error(json.error || "Not found");
       setRecord(json.item);
-      setFormState(json.item.draftData);
+      setForm(json.item.draftData);
       baselineRef.current = JSON.stringify(json.item.draftData);
       setDirty(false);
     } catch (err) {
@@ -129,15 +129,11 @@ export function ProjectEditor({ projectId }: { projectId?: string }) {
     return () => setDirty(false);
   }, [load, setDirty]);
 
-  const setForm = (updater: (prev: ProjectData) => ProjectData) => {
-    setFormState((prev) => {
-      const next = updater(prev);
-      setDirty(JSON.stringify(next) !== baselineRef.current);
-      return next;
-    });
-  };
-
   const isDirty = JSON.stringify(form) !== baselineRef.current;
+
+  useEffect(() => {
+    setDirty(isDirty);
+  }, [isDirty, setDirty]);
 
   async function submit(mode: "draft" | "publish") {
     setSaving(true);
@@ -188,7 +184,7 @@ export function ProjectEditor({ projectId }: { projectId?: string }) {
       };
       if (!res.ok || !json.item) throw new Error(json.error || "Save failed");
       setRecord(json.item);
-      setFormState(json.item.draftData);
+      setForm(json.item.draftData);
       baselineRef.current = JSON.stringify(json.item.draftData);
       setDirty(false);
       toast({
@@ -223,7 +219,7 @@ export function ProjectEditor({ projectId }: { projectId?: string }) {
       };
       if (!res.ok || !json.item) throw new Error(json.error || "Discard failed");
       setRecord(json.item);
-      setFormState(json.item.draftData);
+      setForm(json.item.draftData);
       baselineRef.current = JSON.stringify(json.item.draftData);
       setDirty(false);
       toast({ kind: "info", title: "Draft reverted to published version" });
