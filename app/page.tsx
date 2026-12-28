@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import Work from "./reel";
+import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { profile as me, projects } from "./content";
+import { profile as me } from "./content";
 import { water } from "./water";
 import {
   Dock,
@@ -14,7 +15,7 @@ import {
   Highlights,
   Contact,
 } from "./sections";
-const Art = dynamic(() => import("./art"), { ssr: false });
+
 const nav = ["About", "Skills", "Work", "Journey", "Contact"];
 function Bench() {
   return (
@@ -71,112 +72,24 @@ build(project);`}</pre>
     </div>
   );
 }
-function Work({ motion }: { motion: boolean }) {
-  const [index, set] = useState(0),
-    [ready, R] = useState(false);
-  const trigger = useRef<ScrollTrigger | null>(null);
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          R(Boolean(document.createElement("canvas").getContext("webgl2")));
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "400px" },
-    );
-    observer.observe(document.querySelector("#work")!);
-    const mm = gsap.matchMedia();
-    if (motion)
-      mm.add("(min-width: 900px) and (min-height: 650px)", () => {
-        const st = ScrollTrigger.create({
-          trigger: "#work",
-          start: "top top",
-          end: "+=" + (projects.length - 1) * 90 + "%",
-          onUpdate: (self) => {
-            const n = self.progress * (projects.length - 1);
-            set(Math.round(n));
-            const depth = Math.sin(n * Math.PI) ** 2;
-            gsap.set(".stage", {
-              z: -650 * depth,
-              rotateX: -26 * depth,
-              y: -50 * depth,
-            });
-          },
-        });
-        trigger.current = st;
-        return () => {
-          trigger.current = null;
-          gsap.set(".stage", { clearProps: "transform" });
-        };
-      });
-    return () => {
-      observer.disconnect();
-      mm.revert();
-    };
-  }, [motion]);
-  function go(n: number) {
-    set(n);
-    const t = trigger.current;
-    if (t)
-      window.scrollTo({
-        top: t.start + ((t.end - t.start) * n) / (projects.length - 1),
-        behavior: "instant",
-      });
-  }
-  const p = projects[index];
-  return (
-    <section
-      id="work"
-      className={motion ? "sequence" : ""}
-      style={{ "--count": projects.length - 1 } as React.CSSProperties}
-    >
-      <div className="stickyWork">
-        <div>
-          <small>03　──　Selected work</small>
-          <h2>
-            Things I’ve <i>built.</i>
-          </h2>
-        </div>
-        <div className="stage">
-          <div className="visual">
-            {ready ? <Art index={index} /> : <strong>0{index + 1}</strong>}
-          </div>
-          <article key={index} aria-live="polite">
-            <small>
-              Preview · {index + 1} / {projects.length}
-            </small>
-            <h2>{p.title}</h2>
-            <p>{p.summary}</p>
-            <details>
-              <summary>Project details</summary>
-              {p.detail} {p.url && <a href={p.url}>Open ↗</a>}
-            </details>
-          </article>
-        </div>
-        <div className="flex gap-3">
-          {projects.map((p, i) => (
-            <button
-              key={i}
-              aria-label={"Show " + p.title}
-              aria-pressed={index === i}
-              onClick={() => go(i)}
-            >
-              0{i + 1}
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 export default function Home() {
+  const wheel = useRef<Lenis | null>(null);
+  const [studio, theme] = useState(true);
   const [menu, M] = useState(false),
     [motion, A] = useState(false);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => A(!media.matches);
+    const sync = () =>
+      A(
+        !media.matches &&
+          !(
+            navigator.hardwareConcurrency && navigator.hardwareConcurrency < 3
+          ) &&
+          !(navigator as Navigator & { connection?: { saveData: boolean } })
+            .connection?.saveData,
+      );
+    theme(new URLSearchParams(location.search).get("theme") !== "original");
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
@@ -187,7 +100,6 @@ export default function Home() {
     const ctx = gsap.context(() => {
       for (const selector of [
         ".intro",
-        ".lanyard",
         ".elements>*",
         ".event",
         ".facts",
@@ -200,7 +112,6 @@ export default function Home() {
             gsap.from(els, {
               opacity: 0,
               y: 32,
-              rotation: selector === ".lanyard" ? 14 : 0,
               rotationX: selector === ".elements>*" ? 65 : 0,
               duration: 0.55,
               stagger: 0.018,
@@ -210,6 +121,34 @@ export default function Home() {
       }
     });
     const stop = water();
+    const desktop = gsap
+      .matchMedia()
+      .add(
+        "(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)",
+        () => {
+          const scroll = new Lenis({
+            lerp: 0.145,
+            syncTouch: false,
+            allowNestedScroll: true,
+            virtualScroll: ({ event }) =>
+              !("ctrlKey" in event && (event.ctrlKey || event.shiftKey)),
+          });
+          const tick = (time: number) => scroll.raf(time * 1000);
+          wheel.current = scroll;
+          const cancel = () => scroll.reset();
+          scroll.on("scroll", () => ScrollTrigger.update());
+          gsap.ticker.add(tick);
+          window.addEventListener("keydown", cancel);
+          window.addEventListener("pointerdown", cancel);
+          return () => {
+            window.removeEventListener("keydown", cancel);
+            window.removeEventListener("pointerdown", cancel);
+            gsap.ticker.remove(tick);
+            wheel.current = null;
+            scroll.destroy();
+          };
+        },
+      );
     const lines = gsap.matchMedia().add("(min-width:801px)", () => {
       gsap.fromTo(
         ".spine",
@@ -227,13 +166,14 @@ export default function Home() {
       );
     });
     return () => {
+      desktop.revert();
       lines.revert();
       ctx.revert();
       stop?.();
     };
   }, [motion]);
   return (
-    <main id="top">
+    <main id="top" data-theme={studio ? "studio" : "original"}>
       <div className="hero">
         <nav
           onKeyDown={(e) => {
@@ -290,15 +230,27 @@ export default function Home() {
           <a href="#about">
             <b>01 / Portfolio</b>　·　scroll to explore
           </a>
+          <button aria-pressed={studio} onClick={() => theme(!studio)}>
+            Theme · {studio ? "Studio" : "Original"}
+          </button>
           <button aria-pressed={motion} onClick={() => A(!motion)}>
             Motion {motion ? "on" : "off"}
           </button>
         </footer>
       </div>
       <Dock />
-      <About />
+      <About motion={motion} />
       <Table />
-      <Work motion={motion} />
+      <Work
+        motion={motion}
+        jump={(top) => {
+          if (wheel.current) {
+            wheel.current.reset();
+            wheel.current.scrollTo(top, { immediate: true });
+          } else window.scrollTo({ top, behavior: "instant" });
+          ScrollTrigger.update();
+        }}
+      />
       <Learning />
       <Journey />
       <Highlights motion={motion} />

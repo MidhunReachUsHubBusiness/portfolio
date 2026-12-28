@@ -1,3 +1,4 @@
+import { useBadge } from "./badge";
 import { useState, useEffect, useRef } from "react";
 import {
   profile as me,
@@ -81,7 +82,8 @@ function Links({ all = false }) {
     </div>
   );
 }
-export function About() {
+export function About({ motion }: { motion: boolean }) {
+  const { rig, dragged } = useBadge(motion);
   const [flip, set] = useState(false);
   return (
     <section id="about">
@@ -94,13 +96,18 @@ export function About() {
         <p>{me.focus}</p>
         <Links />
       </div>
-      <div className="lanyard">
-        <div className="strap">M · M</div>
+      <div className="lanyard" ref={rig}>
+        <div className="strap" aria-hidden>
+          M · M
+        </div>
         <button
           className="badge"
           aria-label="Flip developer ID"
           aria-pressed={flip}
-          onClick={() => set(!flip)}
+          onClick={(e) => {
+            if (!e.detail || !dragged.current) set(!flip);
+            dragged.current = false;
+          }}
         >
           <span className="face" aria-hidden={flip}>
             <span className="idHead">
@@ -192,7 +199,31 @@ export function Table() {
         ))}
       </div>
       <div className="matrix">
-        <div className="elements">
+        <div
+          className="elements"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              P(null);
+              H(null);
+              return;
+            }
+            const shift: Record<string, number> = {
+              ArrowLeft: -1,
+              ArrowRight: 1,
+              ArrowUp: -8,
+              ArrowDown: 8,
+            };
+            const step = shift[e.key];
+            if (!step) return;
+            const cells = Array.from(
+              e.currentTarget.querySelectorAll("button"),
+            );
+            let n = cells.indexOf(e.target as HTMLButtonElement) + step;
+            e.preventDefault();
+            while (cells[n]?.disabled) n += step;
+            cells[n]?.focus();
+          }}
+        >
           {skills.map(([symbol, name, f], i) => (
             <button
               style={{
@@ -202,13 +233,16 @@ export function Table() {
               className={"f" + f}
               key={name}
               aria-label={name}
+              aria-controls="skill-info"
               aria-pressed={picked === i}
               disabled={filter !== -1 && filter !== f}
               onPointerEnter={(e) => {
                 if (e.pointerType === "mouse" && !e.currentTarget.disabled)
                   H(i);
               }}
-              onPointerLeave={() => H(null)}
+              onPointerLeave={(e) => {
+                if (!e.currentTarget.matches(":focus-visible")) H(null);
+              }}
               onFocus={() => H(i)}
               onBlur={() => H(null)}
               onClick={() => {
@@ -222,7 +256,12 @@ export function Table() {
             </button>
           ))}
         </div>
-        <article aria-live="polite" className="inspector">
+        <article
+          aria-live="polite"
+          aria-atomic="true"
+          id="skill-info"
+          className="inspector"
+        >
           {s ? (
             <div key={s[1]}>
               <div className={"mark f" + s[2]}>
@@ -302,7 +341,9 @@ export function Table() {
                 <b>{s[0]}</b>
               </div>
               <h3>{s[1]}</h3>
-              <small>{families[s[2]]}</small>
+              <small>
+                {families[s[2]]} {active === picked ? " · Pinned" : ""}
+              </small>
               <p>{s[3]}</p>
             </div>
           ) : (

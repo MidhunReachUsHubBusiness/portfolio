@@ -130,23 +130,47 @@ export const milestones = [
 ];
 export const projects = [
   {
-    title: "Project 01",
+    title: "Flux",
+    kind: "SaaS analytics",
+    art: "analytics",
+    stack: "Next.js · React · TypeScript",
     summary:
-      "An overview of the problem and who the product serves will go here.",
-    detail: "Reserved for the interface, key decisions and screenshots.",
-    url: "",
-  },
-  {
-    title: "Project 02",
-    summary: "Space for a walkthrough of a full-stack build.",
+      "Trial activity and billing live in separate tools. Flux brings conversion trends and recurring revenue into one dashboard.",
     detail:
-      "Reserved for architecture, technical trade-offs and my contribution.",
+      "Compare date ranges, filter by plan and trace a change in revenue back to the subscriptions behind it.",
     url: "",
   },
   {
-    title: "Project 03",
-    summary: "Space for an interactive project and its story.",
-    detail: "Reserved for a demo, accessibility decisions and results.",
+    title: "Relay",
+    kind: "Operations",
+    art: "dispatch",
+    stack: "Python · Django · PostgreSQL",
+    summary:
+      "Dispatchers lose track of handoffs across spreadsheets. Relay puts every shipment, owner and exception on a shared board.",
+    detail:
+      "Assign a driver, review late departures and inspect a timestamped history of each route change.",
+    url: "",
+  },
+  {
+    title: "Forma",
+    kind: "Object shop",
+    art: "shop",
+    stack: "React · Node.js · Express",
+    summary:
+      "Flat product photos make sculptural pieces hard to judge. Forma pairs a dimensional product view with a streamlined cart.",
+    detail:
+      "Choose a finish, inspect the object and check stock before adding a piece to the basket.",
+    url: "",
+  },
+  {
+    title: "Loomline",
+    kind: "Workflow editor",
+    art: "flow",
+    stack: "React · Python · REST API",
+    summary:
+      "Teams repeat the same file checks by hand. Loomline turns those steps into a reusable import workflow.",
+    detail:
+      "Connect an upload to validation and export steps. Inspect API responses and retry a failed step without rerunning the entire workflow.",
     url: "",
   },
 ];
