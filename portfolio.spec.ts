@@ -31,7 +31,7 @@ for (const width of [1200, 390, 320]) {
     if (width === 320) {
       await expect(page.locator("body")).toHaveClass(/still/);
       await expect(page.locator(".water")).toHaveCount(0);
-      await expect(page.locator(".stickyWork")).not.toHaveCSS(
+      await expect(page.locator(".panorama")).not.toHaveCSS(
         "position",
         "sticky",
       );
@@ -68,8 +68,10 @@ for (const width of [1200, 390, 320]) {
       .toBeLessThan(2);
     await page.getByLabel("Show Relay").click();
     await expect(page.locator("#work article h2")).toHaveText("Relay");
-    await page.locator("summary").click();
-    await expect(page.locator("details")).toHaveAttribute("open", "");
+    await page.getByLabel("Open Relay preview").click();
+    await expect(page.locator(".toolbar p").first()).toBeVisible();
+    await page.getByLabel("Close preview").click();
+    await expect(page.locator("dialog")).toHaveCount(0);
     if (width === 1200) {
       await page.mouse.wheel(0, 620);
       await expect(page.locator("#work article h2")).toHaveText("Forma");

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LoadingSignal } from "./loading-signal";
 import Work from "./reel";
 import { useNavigation } from "./navigation";
 import { type Route, pages } from "./routes";
@@ -80,7 +81,7 @@ export default function Home({ entry }: { entry: Route }) {
   const [dark, theme] = useState(false);
   const [menu, M] = useState(false),
     [motion, A] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     mark(true);
     gsap.registerPlugin(ScrollTrigger);
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -210,9 +211,10 @@ export default function Home({ entry }: { entry: Route }) {
       stop?.();
     };
   }, [motion]);
-  useNavigation(wheel);
+  const active = useNavigation(wheel);
   return (
     <main id="top" data-theme={dark ? "dark" : "light"}>
+      {!entry && <LoadingSignal />}
       <noscript>
         <style>
           {
@@ -239,8 +241,11 @@ export default function Home({ entry }: { entry: Route }) {
             }
           }}
         >
-          <a className="logo" href="/">
-            midhun<i>.</i>
+          <a className="logo" href="/" aria-label="Home">
+            <svg viewBox="0 0 56 40" fill="currentColor" aria-hidden="true">
+              <path d="M1 38 8 2h9l11 19L40 2h9L30 33h-5L14 15l-4 23Z" />
+              <path fill="var(--signal)" d="m43 17 7-12 5 33H46Z" />
+            </svg>
           </a>
           <button id="toggle" aria-expanded={menu} onClick={() => M(!menu)}>
             {menu ? "Close" : "Menu"}
@@ -313,7 +318,7 @@ export default function Home({ entry }: { entry: Route }) {
           </>
         )}
       </div>
-      {mounted && <Dock />}
+      {mounted && <Dock active={active} />}
       {(mounted || !entry || entry === "about") && <About motion={motion} />}
       {(mounted || !entry || entry === "skills") && <Table />}
       {(mounted || !entry || entry === "projects") && (

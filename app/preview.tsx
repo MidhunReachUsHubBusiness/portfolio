@@ -1,3 +1,4 @@
+import { EmberIcon } from "./ember";
 import { useEffect, useRef, useState } from "react";
 import { projects } from "./content";
 
@@ -17,7 +18,25 @@ export function Preview({
     const previous = document.activeElement as HTMLElement;
     const old = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
+    document.title = item.title + " · Projects | Midhun M";
+    const rect = previous?.getBoundingClientRect();
     panel.showModal();
+    if (rect?.width) {
+      const w = panel.offsetWidth,
+        h = panel.offsetHeight;
+      panel.style.setProperty(
+        "--from",
+        "translate(" +
+          (rect.x + rect.width / 2 - innerWidth / 2) +
+          "px," +
+          (rect.y + rect.height / 2 - innerHeight / 2) +
+          "px) scale(" +
+          rect.width / w +
+          "," +
+          rect.height / h +
+          ")",
+      );
+    }
     function back() {
       if (history.state?.preview === item.art) return;
       panel.classList.add("leaving");
@@ -49,9 +68,21 @@ export function Preview({
         close();
       }}
     >
+      <img className="caseCover" src={"/demos/" + item.art + ".jpg"} alt="" />
+      <button className="closeCase" aria-label="Close preview" onClick={close}>
+        ×
+      </button>
       <div className="toolbar">
         <button onClick={close}>← Back</button>
         <strong id="demo-title">{item.title}</strong>
+        <small>Sample project / {item.kind}</small>
+        <p>{item.summary}</p>
+        <p>{item.detail}</p>
+        <div className="tags">
+          {item.stack.split(" · ").map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
         <a
           className="pill blue"
           href={url}
@@ -61,40 +92,48 @@ export function Preview({
           {item.url ? "Visit Website ↗" : "Full local demo ↗"}
         </a>
       </div>
-      <p>{item.detail}</p>
-      <div className="chrome">
-        <span>● ● ●</span>{" "}
-        {item.url ? new URL(url).hostname : "Local sample / " + item.title}
-        {item.url && item.embed && (
-          <button onClick={() => showFallback(!fallback)}>
-            {fallback ? "Retry preview" : "Preview blocked?"}
-          </button>
-        )}
-      </div>
-      {fallback ? (
-        <div className="blocked">
-          The site may restrict embedded viewing. Choose Visit Website to open
-          it directly.
+      <div className="caseMedia" data-lenis-prevent="">
+        <div className="chrome">
+          <div className="cameo" aria-hidden>
+            <EmberIcon mood="happy" />
+          </div>
+          <span>● ● ●</span>{" "}
+          {item.url ? new URL(url).hostname : "Local sample / " + item.title}
+          {item.url && item.embed && (
+            <button onClick={() => showFallback(!fallback)}>
+              {fallback ? "Retry preview" : "Preview blocked?"}
+            </button>
+          )}
         </div>
-      ) : (
-        <iframe
-          title={item.title + " website"}
-          src={url}
-          referrerPolicy="no-referrer"
-          onLoad={(e) => {
-            if (!item.url)
-              e.currentTarget.contentWindow?.addEventListener(
-                "keydown",
-                (ev) => {
-                  if (ev.key === "Escape") {
-                    ev.preventDefault();
-                    close();
-                  }
-                },
-              );
-          }}
+        {fallback ? (
+          <div className="blocked">
+            The site may restrict embedded viewing. Choose Visit Website to open
+            it directly.
+          </div>
+        ) : (
+          <iframe
+            title={item.title + " website"}
+            src={url}
+            referrerPolicy="no-referrer"
+            onLoad={(e) => {
+              if (!item.url)
+                e.currentTarget.contentWindow?.addEventListener(
+                  "keydown",
+                  (ev) => {
+                    if (ev.key === "Escape") {
+                      ev.preventDefault();
+                      close();
+                    }
+                  },
+                );
+            }}
+          />
+        )}
+        <img
+          src={"/demos/" + item.art + ".jpg"}
+          alt={item.title + " interface overview"}
         />
-      )}
+      </div>
     </dialog>
   );
 }

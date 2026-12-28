@@ -1,3 +1,4 @@
+import { EmberIcon, type Mood } from "./ember";
 import dynamic from "next/dynamic";
 import { useBadge } from "./badge";
 import { useState, useEffect, useRef } from "react";
@@ -12,8 +13,7 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 const num = (n: number) => String(n + 1).padStart(2, "0");
-export function Dock() {
-  const [active, set] = useState("");
+export function Dock({ active }: { active: string }) {
   const items = [
     "About",
     "Skills",
@@ -22,22 +22,6 @@ export function Dock() {
     "Achievements",
     "Contact",
   ];
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll("main>section"));
-    function sync() {
-      const near = sections
-        .filter((s) => s.getBoundingClientRect().top <= innerHeight * 0.4)
-        .pop();
-      set(
-        scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-          ? "contact"
-          : (near?.id ?? ""),
-      );
-    }
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    return () => window.removeEventListener("scroll", sync);
-  }, []);
   if (!active) return null;
   return (
     <aside className="dock" aria-label="Section navigation">
@@ -446,10 +430,18 @@ export function Highlights({ motion }: { motion: boolean }) {
         const panels = Array.from(el.querySelectorAll("article"));
         function paint(progress: number) {
           const n = progress * (panels.length - 1);
+          el.parentElement?.style.setProperty(
+            "--peek",
+            String(Math.sin(progress * Math.PI * 2)),
+          );
           panels.forEach((panel, i) => {
-            const d = i - n;
-            panel.style.transform = `translate3d(0,${d * 92}%,${-Math.abs(d) * 250}px) rotateX(${d * 29}deg)`;
-            panel.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 0.94));
+            const d = i - n,
+              depth = Math.min(2, Math.abs(d)),
+              arc = Math.sin(Math.max(-1.5, Math.min(1.5, d)));
+            panel.style.transform = `translate3d(${arc * 13}%,${arc * 92}%,${-depth * 390}px) rotateX(${arc * 39}deg) rotateY(${-9 - arc * 19}deg) rotateZ(${arc * 6}deg)`;
+            panel.style.opacity = String(Math.max(0, 1 - depth * 0.62));
+            panel.style.zIndex = String(Math.round(100 - depth * 40));
+            panel.style.setProperty("--travel", String(arc));
           });
         }
         const st = ScrollTrigger.create({
@@ -473,6 +465,9 @@ export function Highlights({ motion }: { motion: boolean }) {
         <small>06　──　Achievements</small>
         <h2>
           Sample <i>milestones.</i>
+          <span className="peek" aria-hidden>
+            <EmberIcon mood="name" />
+          </span>
         </h2>
         <div
           ref={rail}
@@ -497,6 +492,14 @@ export function Highlights({ motion }: { motion: boolean }) {
         >
           {milestones.map(([icon, title, category, info, quantity], i) => (
             <article key={title}>
+              <span className="relief" aria-hidden="true">
+                {Array.from({ length: 8 }, (_, j) => (
+                  <span
+                    key={j}
+                    style={{ "--slice": j } as React.CSSProperties}
+                  />
+                ))}
+              </span>
               <em>{icon}</em>
               <small>{num(i)} / 06</small>
               <b>{title}</b>
@@ -515,6 +518,44 @@ export function Contact({ motion }: { motion: boolean }) {
   const [status, report] = useState("");
   const [ready, enable] = useState(false);
   const object = useRef<HTMLDivElement>(null);
+  const [visible, see] = useState(false);
+  const [mood, react] = useState<Mood>("idle");
+  const [beat, pulse] = useState(0);
+  const [invalid, warn] = useState(-1);
+  const fields = ["name", "email", "subject", "message"] as const;
+  const errors = [
+    "Please enter your name.",
+    "Please enter a valid email address.",
+    "Please enter a subject.",
+    "Please enter a message.",
+  ];
+  function engage(i: number) {
+    warn(-1);
+    report("");
+    react(fields[i]);
+    pulse((n) => n + 1);
+  }
+  function check(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const controls = Array.from(
+      event.currentTarget.querySelectorAll<
+        HTMLInputElement | HTMLTextAreaElement
+      >("input,textarea"),
+    );
+    const i = controls.findIndex(
+      (el) => !el.value.trim() || !el.validity.valid,
+    );
+    if (i >= 0) controls[i].focus();
+    warn(i);
+    report(
+      i < 0
+        ? "Fields validated. This preview doesn’t send or store messages."
+        : errors[i],
+    );
+    react(i < 0 ? "happy" : i === 0 ? "sad" : i === 1 ? "angry" : "puzzled");
+    pulse((n) => n + 1);
+  }
+
   function tilt(e: React.PointerEvent<HTMLDivElement>) {
     if (!motion) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -522,16 +563,43 @@ export function Contact({ motion }: { motion: boolean }) {
   }
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+    const node = object.current!;
+    let checked = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      see(entry.isIntersecting);
+      if (!entry.isIntersecting || checked) return;
+      checked = true;
       const gl = document.createElement("canvas").getContext("webgl2");
       enable(!!gl);
       gl?.getExtension("WEBGL_lose_context")?.loseContext();
-      observer.disconnect();
     });
-    observer.observe(object.current!);
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    if (!motion) return;
+    const form = document.querySelector("#contact form")!;
+    const tween = gsap.fromTo(
+      form,
+      { y: 32, opacity: 0.12, rotationX: -8 },
+      {
+        y: 0,
+        opacity: 1,
+        rotationX: 0,
+        duration: 0.65,
+        ease: "power3.out",
+        clearProps: "opacity,transform",
+        scrollTrigger: { trigger: form, start: "top 96%", once: true },
+      },
+    );
+    const reveal = () => tween.progress(1);
+    form.addEventListener("focusin", reveal);
+    return () => {
+      form.removeEventListener("focusin", reveal);
+      tween.scrollTrigger?.kill();
+      tween.revert();
+    };
+  }, [motion]);
   return (
     <section id="contact">
       <small>07　──　Contact</small>
@@ -544,6 +612,7 @@ export function Contact({ motion }: { motion: boolean }) {
           </h2>
           <div
             className="object"
+            data-mood={mood}
             aria-hidden
             ref={object}
             onPointerDown={tilt}
@@ -553,26 +622,34 @@ export function Contact({ motion }: { motion: boolean }) {
                 e.currentTarget.style.transform = "";
             }}
           >
-            {ready ? <Sculpture /> : <div className="knot" />}
+            <EmberIcon mood={mood} />
+            {ready && (
+              <Sculpture mood={mood} beat={beat} motion={motion && visible} />
+            )}
           </div>
         </div>
-        <form
-          onInput={() => report("")}
-          onSubmit={(e) => {
-            e.preventDefault();
-            report(
-              "Fields validated. This preview doesn’t send or store messages.",
-            );
-          }}
-        >
+        {!visible && (
+          <div className="pocket" aria-hidden>
+            <EmberIcon mood={mood} />
+          </div>
+        )}
+        <form noValidate autoComplete="off" onSubmit={check}>
           <h3>Get in touch</h3>
           <p>Form preview only. Messages won’t be sent.</p>
           {["Name", "Email", "Subject", "Message"].map((field, i) => (
-            <label key={field}>
+            <label
+              key={field}
+              onFocus={() => {
+                if (i !== invalid) engage(i);
+              }}
+              onInput={() => engage(i)}
+            >
               <span>0{i + 1}</span>
               {field}
               {i === 3 ? (
                 <textarea
+                  aria-invalid={invalid === i}
+                  aria-describedby={invalid === i ? "form-status" : undefined}
                   required
                   rows={3}
                   placeholder="Tell me about your project"
@@ -584,6 +661,8 @@ export function Contact({ motion }: { motion: boolean }) {
                 />
               ) : (
                 <input
+                  aria-invalid={invalid === i}
+                  aria-describedby={invalid === i ? "form-status" : undefined}
                   required
                   type={i === 1 ? "email" : "text"}
                   pattern={i === 1 ? undefined : ".*\\S.*"}
@@ -597,7 +676,9 @@ export function Contact({ motion }: { motion: boolean }) {
           <button type="submit" className="blue">
             Check message　↗
           </button>
-          <output role="status">{status}</output>
+          <output id="form-status" aria-live="polite" role="status">
+            {status}
+          </output>
         </form>
       </div>
       <Links all />
