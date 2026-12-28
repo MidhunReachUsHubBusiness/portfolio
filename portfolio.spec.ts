@@ -24,7 +24,13 @@ for (const width of [1200, 390, 320]) {
     );
     await theme.click();
     if (width !== 1200)
-      await expect(page.locator("html")).not.toHaveClass(/lenis/);
+      expect(
+        await page.evaluate(() =>
+          window.dispatchEvent(
+            new WheelEvent("wheel", { deltaY: 80, cancelable: true }),
+          ),
+        ),
+      ).toBe(true);
     if (width === 320) {
       await expect(page.locator("body")).toHaveClass(/still/);
       await expect(page.locator(".water")).toHaveCount(0);

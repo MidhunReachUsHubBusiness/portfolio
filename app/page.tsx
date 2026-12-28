@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Work from "./reel";
-import Lenis from "lenis";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { profile as me } from "./content";
@@ -73,12 +73,12 @@ build(project);`}</pre>
   );
 }
 export default function Home() {
-  const wheel = useRef<Lenis | null>(null);
+  const wheel = useRef<gsap.core.Tween | null>(null);
   const [studio, theme] = useState(true);
   const [menu, M] = useState(false),
     [motion, A] = useState(false);
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () =>
       A(
@@ -126,26 +126,68 @@ export default function Home() {
       .add(
         "(pointer:fine) and (hover:hover) and (prefers-reduced-motion:no-preference)",
         () => {
-          const scroll = new Lenis({
-            lerp: 0.145,
-            syncTouch: false,
-            allowNestedScroll: true,
-            virtualScroll: ({ event }) =>
-              !("ctrlKey" in event && (event.ctrlKey || event.shiftKey)),
-          });
-          const tick = (time: number) => scroll.raf(time * 1000);
-          wheel.current = scroll;
-          const cancel = () => scroll.reset();
-          scroll.on("scroll", () => ScrollTrigger.update());
-          gsap.ticker.add(tick);
+          let target = 0;
+          function cancel() {
+            wheel.current?.kill();
+            wheel.current = null;
+          }
+          function easeWheel(event: WheelEvent) {
+            // Leave zoom, horizontal gestures and nested scrollers to the browser.
+            if (
+              !event.cancelable ||
+              event.defaultPrevented ||
+              event.ctrlKey ||
+              event.shiftKey ||
+              event.metaKey ||
+              !event.deltaY ||
+              Math.abs(event.deltaX) >= Math.abs(event.deltaY)
+            )
+              return;
+            for (const el of event.composedPath()) {
+              if (el === document.body) break;
+              if (
+                el instanceof HTMLElement &&
+                el.scrollHeight > el.clientHeight &&
+                /auto|scroll/.test(getComputedStyle(el).overflowY)
+              ) {
+                cancel();
+                return;
+              }
+            }
+            const unit =
+              event.deltaMode === 1
+                ? 16
+                : event.deltaMode === 2
+                  ? innerHeight
+                  : 1;
+            const limit = document.documentElement.scrollHeight - innerHeight;
+            const from = wheel.current ? target : scrollY;
+            target = gsap.utils.clamp(
+              0,
+              Math.max(0, limit),
+              from + event.deltaY * unit,
+            );
+            cancel();
+            if (target === scrollY) return;
+            event.preventDefault();
+            wheel.current = gsap.to(window, {
+              scrollTo: { y: target, autoKill: true, onAutoKill: cancel },
+              duration: 0.42,
+              ease: "power3.out",
+              onUpdate: () => ScrollTrigger.update(),
+              onComplete: () => {
+                wheel.current = null;
+              },
+            });
+          }
+          window.addEventListener("wheel", easeWheel, { passive: false });
           window.addEventListener("keydown", cancel);
           window.addEventListener("pointerdown", cancel);
           return () => {
+            cancel();
+            window.removeEventListener("wheel", easeWheel);
             window.removeEventListener("keydown", cancel);
             window.removeEventListener("pointerdown", cancel);
-            gsap.ticker.remove(tick);
-            wheel.current = null;
-            scroll.destroy();
           };
         },
       );
@@ -244,10 +286,9 @@ export default function Home() {
       <Work
         motion={motion}
         jump={(top) => {
-          if (wheel.current) {
-            wheel.current.reset();
-            wheel.current.scrollTo(top, { immediate: true });
-          } else window.scrollTo({ top, behavior: "instant" });
+          wheel.current?.kill();
+          wheel.current = null;
+          window.scrollTo({ top, behavior: "instant" });
           ScrollTrigger.update();
         }}
       />
