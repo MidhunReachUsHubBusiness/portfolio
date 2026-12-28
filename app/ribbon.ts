@@ -1,3 +1,4 @@
+import { bindRefraction } from "./water";
 import { projects } from "./content";
 
 // A texture is built once per demo. Project vertical mesh strips onto a
@@ -25,6 +26,7 @@ export function ribbon(
   function request() {
     if (!dead && !frame) frame = requestAnimationFrame(draw);
   }
+  const lens = bindRefraction(canvas, request);
   const maps = projects.map((p) => {
     const tex = document.createElement("canvas");
     tex.width = 1100;
@@ -112,11 +114,26 @@ export function ribbon(
           next = snap(width / 2 + project(u + 0.952 / steps));
         const wave = phase + u * 5.7;
         const depth = 1 / (1 + 0.27 * u * u);
-        const size = h * depth * (1 + 0.14 * speed * Math.cos(wave));
+        const size = h * depth * (1 + 0.094 * speed * Math.cos(wave));
         const y =
           height / 2 -
           size / 2 +
-          h * (0.055 * (1 - depth) + 0.154 * speed * Math.sin(wave));
+          h * (0.055 * (1 - depth) + 0.103 * speed * Math.sin(wave));
+        // Refract only the rows near the moving water, leaving the label
+        // and plus button at the bottom of the texture undisturbed.
+        if (
+          lens.draw(
+            ctx!,
+            tex,
+            x,
+            next - x,
+            y,
+            size,
+            (j * 1100) / steps,
+            1100 / steps,
+          )
+        )
+          continue;
         ctx!.drawImage(
           tex,
           (j * 1100) / steps,
@@ -179,6 +196,7 @@ export function ribbon(
     },
     destroy() {
       dead = true;
+      lens.dispose();
       observer.disconnect();
       cancelAnimationFrame(frame);
       stage.classList.remove("painted");
