@@ -202,3 +202,88 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     },
   );
 }
+
+for (const width of [390, 1366]) {
+  test(
+    "Passive scroll follows sections both ways at " + width,
+    async ({ browser }) => {
+      const page = await browser.newPage({
+        viewport: { width, height: 800 },
+        hasTouch: width < 500,
+        isMobile: width < 500,
+      });
+      await page.goto("/about", { waitUntil: "networkidle" });
+      const initial = await page.evaluate(() => history.length);
+      const routes: Route[] = [
+        "about",
+        "skills",
+        "projects",
+        "learning",
+        "journey",
+        "achievements",
+        "contact",
+      ];
+      for (const slug of [...routes, ...routes.reverse(), "" as Route]) {
+        const section = page.locator("#" + sectionId(slug));
+        await section.evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          const mid =
+            node.id === "work"
+              ? Math.max(0, (rect.height - innerHeight) / 2)
+              : 0;
+          scrollBy({ top: rect.top + mid, behavior: "instant" });
+        });
+        await expect(page).toHaveURL("/" + slug);
+        await expect(page).toHaveTitle(pages[slug][0] + " | Midhun M");
+        if (slug)
+          await expect(page.locator(".dock [aria-current]")).toHaveAttribute(
+            "href",
+            "/" + (slug === "learning" ? "journey" : slug),
+          );
+        expect(await page.evaluate(() => history.length)).toBe(initial);
+      }
+      await page.close();
+    },
+  );
+}
+
+test("Wheel movement updates the URL and the monogram returns home", async ({
+  page,
+}) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const logo = page.locator("a.logo");
+  await expect(logo).toHaveAccessibleName("Home");
+  await expect(logo.locator("svg")).toBeVisible();
+  const about = page.locator("#about");
+  const distance = (await about.boundingBox())!.y;
+  await page.mouse.wheel(0, distance);
+  await expect(page).toHaveURL("/about");
+  await expect(page).toHaveTitle(pages.about[0] + " | Midhun M");
+  await page.mouse.wheel(0, -distance);
+  await expect(page).toHaveURL("/");
+  await logo.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
+});
+
+test("Ribbon drag, project permalink and return", async ({ page }) => {
+  await page.goto("/projects", { waitUntil: "networkidle" });
+  const ribbon = page.locator(".ribbon");
+  await expect(ribbon).toHaveClass(/painted/);
+  const box = (await ribbon.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - box.width * 0.4, y, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator(".selector h2")).toHaveText("Relay");
+  await page.getByLabel("Open Relay preview").click();
+  await expect(page).toHaveURL("/projects/relay");
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator("#demo-title")).toHaveText("Relay");
+  await expect(page.frameLocator("iframe").locator("h1")).toBeVisible();
+  await page.getByLabel("Close preview").click();
+  await expect(page).toHaveURL("/projects");
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(page.locator(".selector h2")).toHaveText("Relay");
+});
